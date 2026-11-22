@@ -12,51 +12,89 @@
 @endpush
 
 @section('content')
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h5 class="fw-bold mb-0">Ringkasan Tahun {{ $year }}</h5>
-        <a href="{{ route('admin.survei.index') }}" class="btn btn-green">
-            <i class="bi bi-clipboard-data me-1"></i> Detail dan Filter Survei
-        </a>
-    </div>
+    <div class="card card-custom p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <h5 class="fw-bold mb-0 text-dark">Ringkasan Tahun {{ $year }}</h5>
+            <a href="{{ route('admin.survei.index') }}" class="btn btn-green btn-sm">
+                <i class="bi bi-clipboard-data me-1"></i> Detail dan Filter Survei
+            </a>
+        </div>
 
-    <div class="row g-3 g-lg-4 mb-4" id="dashboard-summary" data-api-url="{{ $summaryApiUrl }}" aria-busy="true">
-        <div class="col-12 col-sm-6 col-xl">
-            <div class="card card-custom p-4 h-100">
-                <div class="stat-title">Total Responden</div>
-                <div class="stat-value" id="dashboard-total-survei"><span class="spinner-border spinner-border-sm text-success" aria-label="Memuat"></span></div>
-                <div class="text-muted small mt-1">Sejak awal tahun {{ $year }}</div>
+        <div class="row g-3 g-lg-3" id="dashboard-summary" data-api-url="{{ $summaryApiUrl }}" aria-busy="true">
+            <div class="col-12 col-sm-6 col-xl">
+                <div class="card card-custom p-3 p-lg-4 h-100 text-white border-0 shadow-sm"
+                    style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span style="color: rgba(255,255,255,0.9); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px;">Total Responden</span>
+                        <span style="background: rgba(255,255,255,0.2); width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 8px;">
+                            <i class="bi bi-people-fill fs-6 text-white"></i>
+                        </span>
+                    </div>
+                    <div class="stat-value text-white" id="dashboard-total-survei"><span class="spinner-border spinner-border-sm text-light" aria-label="Memuat"></span></div>
+                    <div class="small mt-1" style="color: rgba(255,255,255,0.85); font-size: 0.75rem;">Sejak awal tahun {{ $year }}</div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl">
+                <div class="card card-custom p-3 p-lg-4 h-100 text-white border-0 shadow-sm"
+                    style="background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span style="color: rgba(255,255,255,0.9); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px;">Nilai IKM (SKM)</span>
+                        <span style="background: rgba(255,255,255,0.2); width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 8px;">
+                            <i class="bi bi-star-fill fs-6 text-white"></i>
+                        </span>
+                    </div>
+                    <div class="stat-value text-white">
+                        <span id="dashboard-ikm-value"><span class="spinner-border spinner-border-sm text-light" aria-label="Memuat"></span></span>
+                        <span class="fs-6 fw-normal" style="color: rgba(255,255,255,0.8);">/ 100</span>
+                    </div>
+                    <div class="small mt-1" style="color: rgba(255,255,255,0.85); font-size: 0.75rem;" id="dashboard-ikm-quality">Memuat nilai SKM...</div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl">
+                <div class="card card-custom p-3 p-lg-4 h-100 text-white border-0 shadow-sm"
+                    style="background: linear-gradient(135deg, #06b6d4 0%, #0e7490 100%);">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span style="color: rgba(255,255,255,0.9); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px;">Nilai SAK</span>
+                        <span style="background: rgba(255,255,255,0.2); width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 8px;">
+                            <i class="bi bi-shield-check fs-6 text-white"></i>
+                        </span>
+                    </div>
+                    <div class="stat-value text-white">
+                        <span id="dashboard-sak-value"><span class="spinner-border spinner-border-sm text-light" aria-label="Memuat"></span></span>
+                        <span class="fs-6 fw-normal" style="color: rgba(255,255,255,0.8);">/ 100</span>
+                    </div>
+                    <div class="small mt-1" style="color: rgba(255,255,255,0.85); font-size: 0.75rem;" id="dashboard-sak-quality">Memuat nilai SAK...</div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl">
+                <div class="card card-custom p-3 p-lg-4 h-100 text-white border-0 shadow-sm"
+                    style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span style="color: rgba(255,255,255,0.9); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px;">Berita & Info</span>
+                        <span style="background: rgba(255,255,255,0.2); width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 8px;">
+                            <i class="bi bi-newspaper fs-6 text-white"></i>
+                        </span>
+                    </div>
+                    <div class="stat-value text-white" id="dashboard-total-berita"><span class="spinner-border spinner-border-sm text-light" aria-label="Memuat"></span></div>
+                    <div class="small mt-1" style="color: rgba(255,255,255,0.85); font-size: 0.75rem;">Total berita terkelola</div>
+                </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl">
+                <div class="card card-custom p-3 p-lg-4 h-100 text-white border-0 shadow-sm"
+                    style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span style="color: rgba(255,255,255,0.9); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px;">Video</span>
+                        <span style="background: rgba(255,255,255,0.2); width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 8px;">
+                            <i class="bi bi-play-circle-fill fs-6 text-white"></i>
+                        </span>
+                    </div>
+                    <div class="stat-value text-white" id="dashboard-total-video"><span class="spinner-border spinner-border-sm text-light" aria-label="Memuat"></span></div>
+                    <div class="small mt-1" style="color: rgba(255,255,255,0.85); font-size: 0.75rem;">Total video terkelola</div>
+                </div>
             </div>
         </div>
-        <div class="col-12 col-sm-6 col-xl">
-            <div class="card card-custom p-4 h-100">
-                <div class="stat-title">Nilai IKM (SKM)</div>
-                <div class="stat-value"><span id="dashboard-ikm-value"><span class="spinner-border spinner-border-sm text-success" aria-label="Memuat"></span></span> <span class="fs-6 fw-normal text-muted">/ 100</span></div>
-                <div class="text-muted small mt-1" id="dashboard-ikm-quality">Memuat nilai SKM...</div>
-            </div>
-        </div>
-        <div class="col-12 col-sm-6 col-xl">
-            <div class="card card-custom p-4 h-100">
-                <div class="stat-title">Nilai SAK</div>
-                <div class="stat-value"><span id="dashboard-sak-value"><span class="spinner-border spinner-border-sm text-success" aria-label="Memuat"></span></span> <span class="fs-6 fw-normal text-muted">/ 100</span></div>
-                <div class="text-muted small mt-1" id="dashboard-sak-quality">Memuat nilai SAK...</div>
-            </div>
-        </div>
-        <div class="col-12 col-sm-6 col-xl">
-            <div class="card card-custom p-4 h-100">
-                <div class="stat-title">Berita & Informasi</div>
-                <div class="stat-value" id="dashboard-total-berita"><span class="spinner-border spinner-border-sm text-success" aria-label="Memuat"></span></div>
-                <div class="text-muted small mt-1">Total berita terkelola</div>
-            </div>
-        </div>
-        <div class="col-12 col-sm-6 col-xl">
-            <div class="card card-custom p-4 h-100">
-                <div class="stat-title">Video</div>
-                <div class="stat-value" id="dashboard-total-video"><span class="spinner-border spinner-border-sm text-success" aria-label="Memuat"></span></div>
-                <div class="text-muted small mt-1">Total video terkelola</div>
-            </div>
-        </div>
+        <div class="text-danger small mt-2" id="dashboard-summary-status" role="status" aria-live="polite"></div>
     </div>
-    <div class="text-danger small mb-3" id="dashboard-summary-status" role="status" aria-live="polite"></div>
 
     <div class="card card-custom p-4 mb-4">
         <div class="d-flex justify-content-between align-items-center mb-3">
@@ -73,24 +111,42 @@
         <h2 id="visitor-overview-title" class="h5 fw-bold mb-3">Overview Pengunjung Website</h2>
         <div class="row g-3 mb-4">
             <div class="col-12 col-sm-4">
-                <div class="card card-custom p-4 h-100">
-                    <div class="stat-title">Hari Ini</div>
-                    <div class="stat-value" id="visitor-today"><span class="spinner-border spinner-border-sm text-success" aria-label="Memuat"></span></div>
-                    <div class="text-muted small mt-1">Pengunjung unik per IP dan browser</div>
+                <div class="card card-custom p-3 p-lg-4 h-100 text-white border-0 shadow-sm"
+                    style="background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span style="color: rgba(255,255,255,0.9); font-weight: 600; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px;">Hari Ini</span>
+                        <span style="background: rgba(255,255,255,0.2); width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; border-radius: 8px;">
+                            <i class="bi bi-person-check-fill fs-5 text-white"></i>
+                        </span>
+                    </div>
+                    <div class="stat-value text-white" id="visitor-today"><span class="spinner-border spinner-border-sm text-light" aria-label="Memuat"></span></div>
+                    <div class="small mt-1" style="color: rgba(255,255,255,0.85); font-size: 0.8rem;">Pengunjung unik per IP dan browser</div>
                 </div>
             </div>
             <div class="col-12 col-sm-4">
-                <div class="card card-custom p-4 h-100">
-                    <div class="stat-title">Bulan Ini</div>
-                    <div class="stat-value" id="visitor-month"><span class="spinner-border spinner-border-sm text-success" aria-label="Memuat"></span></div>
-                    <div class="text-muted small mt-1">Akumulasi catatan harian bulan ini</div>
+                <div class="card card-custom p-3 p-lg-4 h-100 text-white border-0 shadow-sm"
+                    style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span style="color: rgba(255,255,255,0.9); font-weight: 600; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px;">Bulan Ini</span>
+                        <span style="background: rgba(255,255,255,0.2); width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; border-radius: 8px;">
+                            <i class="bi bi-graph-up-arrow fs-5 text-white"></i>
+                        </span>
+                    </div>
+                    <div class="stat-value text-white" id="visitor-month"><span class="spinner-border spinner-border-sm text-light" aria-label="Memuat"></span></div>
+                    <div class="small mt-1" style="color: rgba(255,255,255,0.85); font-size: 0.8rem;">Akumulasi catatan harian bulan ini</div>
                 </div>
             </div>
             <div class="col-12 col-sm-4">
-                <div class="card card-custom p-4 h-100">
-                    <div class="stat-title">Tahun Ini</div>
-                    <div class="stat-value" id="visitor-year"><span class="spinner-border spinner-border-sm text-success" aria-label="Memuat"></span></div>
-                    <div class="text-muted small mt-1">Akumulasi catatan harian tahun ini</div>
+                <div class="card card-custom p-3 p-lg-4 h-100 text-white border-0 shadow-sm"
+                    style="background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span style="color: rgba(255,255,255,0.9); font-weight: 600; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px;">Tahun Ini</span>
+                        <span style="background: rgba(255,255,255,0.2); width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; border-radius: 8px;">
+                            <i class="bi bi-calendar-range-fill fs-5 text-white"></i>
+                        </span>
+                    </div>
+                    <div class="stat-value text-white" id="visitor-year"><span class="spinner-border spinner-border-sm text-light" aria-label="Memuat"></span></div>
+                    <div class="small mt-1" style="color: rgba(255,255,255,0.85); font-size: 0.8rem;">Akumulasi catatan harian tahun ini</div>
                 </div>
             </div>
         </div>

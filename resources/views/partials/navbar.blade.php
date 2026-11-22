@@ -34,6 +34,17 @@
                     <span>Pengaduan</span>
                 </a>
             </li>
+            <li class="nav-item mt-2" style="margin: 4px 14px;">
+                <form action="{{ route('logout') }}" method="POST">
+                    @csrf
+                    <button type="submit"
+                        class="btn btn-danger w-100 d-flex align-items-center justify-content-center gap-2 py-2 text-white shadow-sm"
+                        style="font-size: 0.85rem; border-radius: 8px; font-weight: 500;">
+                        <i class="bi bi-box-arrow-left"></i>
+                        <span>Keluar Sistem</span>
+                    </button>
+                </form>
+            </li>
         @else
             <li class="sidebar-section-title">Menu Utama</li>
             <li class="nav-item">
@@ -138,19 +149,17 @@
                     <span>Kelola User</span>
                 </a>
             </li>
+            <li class="nav-item mt-2" style="margin: 4px 14px;">
+                <form action="{{ route('logout') }}" method="POST">
+                    @csrf
+                    <button type="submit"
+                        class="btn btn-danger w-100 d-flex align-items-center justify-content-center gap-2 py-2 text-white shadow-sm"
+                        style="font-size: 0.85rem; border-radius: 8px; font-weight: 500;">
+                        <i class="bi bi-box-arrow-left"></i>
+                        <span>Keluar Sistem</span>
+                    </button>
+                </form>
+            </li>
         @endif
     </ul>
-
-    <!-- User Profile Footer -->
-    <div class="sidebar-footer">
-        <form action="{{ route('logout') }}" method="POST">
-            @csrf
-            <button type="submit"
-                class="btn btn-sm btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-2 py-1.5 text-white-50 border-secondary"
-                style="font-size: 0.8rem; border-radius: 6px;">
-                <i class="bi bi-box-arrow-left"></i>
-                <span>Keluar Sistem</span>
-            </button>
-        </form>
-    </div>
 </nav>
