@@ -38,6 +38,8 @@ Route::get('/regulasi', [PublicController::class, 'regulasiIndex'])->name('regul
 Route::get('/regulasi/{id}/download', [PublicController::class, 'regulasiDownload'])->name('regulasi.download');
 Route::get('/informasi-pajak-kendaraan', [PublicController::class, 'pajakKendaraan'])->name('pajak-kendaraan.index');
 Route::get('/api/informasi-pajak-kendaraan', [PublicController::class, 'pajakKendaraanApi'])->middleware('throttle:10,1')->name('pajak-kendaraan.api');
+Route::get('/realisasi-mata-pajak', [PublicController::class, 'mataPajak'])->name('mata-pajak.index');
+Route::get('/api/realisasi-mata-pajak', [PublicController::class, 'mataPajakApi'])->middleware('throttle:20,1')->name('mata-pajak.api');
 
 // Auth Routes
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');

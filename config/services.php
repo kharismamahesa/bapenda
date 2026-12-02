@@ -34,6 +34,8 @@ return [
     'bapenda' => [
         'info_pajak_url' => env('BAPENDA_INFO_PAJAK_URL', 'https://apps1.bapenda.riau.go.id/apiv2/infopajak'),
         'info_pajak_key' => env('BAPENDA_INFO_PAJAK_KEY'),
+        'mata_pajak_url' => env('BAPENDA_MATA_PAJAK_URL', 'https://apps1.bapenda.riau.go.id/apiv2/matapajak'),
+        'mata_pajak_key' => env('BAPENDA_MATA_PAJAK_KEY'),
     ],
 
 ];

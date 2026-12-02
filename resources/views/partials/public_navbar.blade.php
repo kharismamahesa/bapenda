@@ -51,7 +51,7 @@
                 @endif
 
                 <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle {{ request()->routeIs('berita.*', 'video.*') ? 'active' : '' }}"
+                    <a class="nav-link dropdown-toggle {{ request()->routeIs('berita.*', 'video.*', 'mata-pajak.*') ? 'active' : '' }}"
                         href="#" role="button" data-bs-toggle="dropdown">
                         Informasi
                     </a>
@@ -63,6 +63,10 @@
                         <li>
                             <a class="dropdown-item {{ request()->routeIs('video.*') ? 'active' : '' }}"
                                 href="{{ route('video.index') }}">Video</a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item {{ request()->routeIs('mata-pajak.*') ? 'active' : '' }}"
+                                href="{{ route('mata-pajak.index') }}">Realisasi 6 Mata Pajak</a>
                         </li>
                     </ul>
                 </li>

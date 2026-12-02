@@ -2372,3 +2372,465 @@ footer a:hover {
         font-size: 0.95rem;
     }
 }
+
+/* ==================== REALTIME 6 MATA PAJAK ==================== */
+.mata-pajak-page {
+    background: var(--light);
+}
+
+.mata-pajak-toolbar {
+    background: #ffffff;
+    border: 1px solid #e4ece6;
+    border-radius: 14px;
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.mata-pajak-toolbar-info {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.mata-pajak-live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    padding: 4px 11px;
+    border-radius: 50px;
+    background: #e8f6ed;
+    border: 1px solid #cce7d4;
+    color: var(--primary-dark);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .8px;
+}
+
+.mata-pajak-live-badge .live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #16a34a;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, .2);
+    animation: bapenda-pulse 1.8s infinite;
+}
+
+@keyframes bapenda-pulse {
+    0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1.15);
+        opacity: .65;
+    }
+}
+
+.mata-pajak-heading {
+    font-size: clamp(19px, 2.4vw, 24px);
+    font-weight: 800;
+    color: var(--dark);
+    letter-spacing: -.4px;
+}
+
+.mata-pajak-toolbar-actions {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.mata-pajak-year-field .form-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    color: #6b7c72;
+}
+
+.mata-pajak-year-field .form-select {
+    min-width: 120px;
+    height: 44px;
+    border-radius: 8px;
+    border-color: #d6e4da;
+    font-weight: 700;
+    color: var(--dark);
+}
+
+.mata-pajak-year-field .form-select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(22, 132, 71, .12);
+}
+
+#btn-refresh-matapajak {
+    height: 44px;
+}
+
+#refresh-icon.is-spinning {
+    animation: bapenda-spin .8s linear infinite;
+}
+
+.mata-pajak-loading-banner {
+    background: #ffffff;
+    border: 1px solid #d5ead9;
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+/* Summary Strip */
+.mata-pajak-summary {
+    background: linear-gradient(135deg, #063b21 0%, var(--primary-dark) 55%, var(--primary) 100%);
+    color: #ffffff;
+    border-radius: 16px;
+    padding: 28px 30px;
+    box-shadow: 0 12px 30px rgba(7, 92, 50, .14);
+}
+
+.summary-kicker {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    color: var(--accent);
+    margin-bottom: 6px;
+}
+
+.summary-total-value {
+    font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+    font-size: clamp(26px, 3.6vw, 38px);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -.5px;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 8px;
+}
+
+.summary-subtext {
+    font-size: 12px;
+    color: rgba(255, 255, 255, .75);
+}
+
+.summary-metric-tile {
+    background: rgba(255, 255, 255, .1);
+    border: 1px solid rgba(255, 255, 255, .14);
+    border-radius: 12px;
+    padding: 13px 15px;
+    height: 100%;
+}
+
+.summary-metric-tile span {
+    display: block;
+    font-size: 11px;
+    color: rgba(255, 255, 255, .72);
+    margin-bottom: 4px;
+}
+
+.summary-metric-tile strong {
+    display: block;
+    font-size: 15px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    word-break: break-word;
+}
+
+.summary-progress {
+    height: 8px;
+    background: rgba(255, 255, 255, .18);
+    border-radius: 50px;
+    overflow: hidden;
+}
+
+.summary-progress-bar {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 50px;
+    transition: width .5s ease;
+}
+
+/* 6 Tax Cards */
+.mata-pajak-card {
+    background: #ffffff;
+    border: 1px solid #e4ece6;
+    border-radius: 14px;
+    padding: 24px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+
+.mata-pajak-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .06);
+    border-color: #c2e2cc;
+}
+
+.mata-pajak-card-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.mata-pajak-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    background: #e8f6ed;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.mata-pajak-code {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .6px;
+    text-transform: uppercase;
+    color: #5b6d62;
+    background: #f3f7f4;
+    border: 1px solid #e3ebe5;
+    padding: 4px 9px;
+    border-radius: 6px;
+}
+
+.mata-pajak-status {
+    margin-left: auto;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 50px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.mata-pajak-status.is-exceeded {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.mata-pajak-status.is-on-track {
+    background: #e8f6ed;
+    color: var(--primary-dark);
+}
+
+.mata-pajak-status.is-moderate {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.mata-pajak-status.is-low {
+    background: #f1f5f2;
+    color: #4b5d52;
+}
+
+.mata-pajak-name {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--dark);
+    line-height: 1.35;
+    margin-bottom: 6px;
+}
+
+.mata-pajak-desc {
+    font-size: 12.5px;
+    color: #7c8c82;
+    line-height: 1.6;
+    margin-bottom: 18px;
+}
+
+.mata-pajak-amount-box {
+    background: #f7fbf8;
+    border: 1px solid #e6f0e8;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+}
+
+.mata-pajak-amount-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    color: #6b7c72;
+    margin-bottom: 3px;
+}
+
+.mata-pajak-amount {
+    font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--primary-dark);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+}
+
+.mata-pajak-progress-wrap {
+    margin-bottom: 18px;
+}
+
+.mata-pajak-progress {
+    height: 8px;
+    border-radius: 50px;
+    background: #edf3ee;
+    overflow: hidden;
+    margin-bottom: 7px;
+}
+
+.mata-pajak-progress-bar {
+    height: 100%;
+    border-radius: 50px;
+    transition: width .5s ease;
+}
+
+.mata-pajak-progress-bar.is-exceeded {
+    background: #16a34a;
+}
+
+.mata-pajak-progress-bar.is-on-track {
+    background: var(--primary);
+}
+
+.mata-pajak-progress-bar.is-moderate {
+    background: #f59e0b;
+}
+
+.mata-pajak-progress-bar.is-low {
+    background: #64748b;
+}
+
+.mata-pajak-progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #6b7c72;
+}
+
+.mata-pajak-card-footer {
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px dashed #e2ece5;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.mata-pajak-card-footer span {
+    display: block;
+    font-size: 11px;
+    color: #7c8c82;
+    margin-bottom: 2px;
+}
+
+.mata-pajak-card-footer strong {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--dark);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Breakdown Table */
+.mata-pajak-table-card {
+    background: #ffffff;
+    border: 1px solid #e4ece6;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.mata-pajak-table-head {
+    padding: 20px 24px;
+    border-bottom: 1px solid #edf2ee;
+}
+
+.mata-pajak-table-head h5 {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--dark);
+}
+
+.mata-pajak-table thead th {
+    background: #f7fbf8;
+    font-size: 11.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    color: #55685d;
+    padding: 13px 16px;
+    border-bottom: 1px solid #e4ece6;
+    white-space: nowrap;
+}
+
+.mata-pajak-table tbody td {
+    padding: 14px 16px;
+    font-size: 13.5px;
+    border-bottom: 1px solid #f0f4f1;
+}
+
+.mata-pajak-table tfoot td {
+    background: #f0f8f2;
+    padding: 15px 16px;
+    font-size: 13.5px;
+    border-top: 2px solid #d5ead9;
+}
+
+.tabular-num {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* Skeleton Loader */
+.mata-pajak-skeleton .skeleton-line,
+.mata-pajak-skeleton .skeleton-bar {
+    height: 14px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #eef3ef 25%, #e2ebe4 50%, #eef3ef 75%);
+    background-size: 200% 100%;
+    animation: bapenda-shimmer 1.4s infinite linear;
+}
+
+.mata-pajak-skeleton .skeleton-line.skeleton-lg {
+    height: 36px;
+}
+
+.mata-pajak-skeleton .skeleton-bar {
+    height: 8px;
+}
+
+@keyframes bapenda-shimmer {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .mata-pajak-toolbar {
+        padding: 18px;
+    }
+
+    .mata-pajak-toolbar-actions {
+        width: 100%;
+    }
+
+    .mata-pajak-year-field {
+        flex: 1;
+    }
+
+    .mata-pajak-summary {
+        padding: 22px 20px;
+    }
+}

@@ -38,7 +38,8 @@
             <div class="col-6 col-lg-3">
                 <h6>Layanan</h6>
                 <p>
-                    <a href="#">Informasi Pajak</a><br>
+                    <a href="{{ route('pajak-kendaraan.index') }}">Informasi Pajak</a><br>
+                    <a href="{{ route('mata-pajak.index') }}">Realisasi 6 Mata Pajak</a><br>
                     <a href="{{ route('survei.index') }}">Survei Kepuasan</a><br>
                     <a href="{{ route('regulasi.index') }}">Informasi Regulasi</a><br>
                     <a href="{{ route('pengaduan.index') }}">Pengaduan</a>

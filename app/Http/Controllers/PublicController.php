@@ -104,6 +104,201 @@ class PublicController extends Controller
         return view('public.pajak-kendaraan');
     }
 
+    public function mataPajak()
+    {
+        $defaultYear = (int) now('Asia/Jakarta')->year;
+        $availableYears = range($defaultYear, max(2022, $defaultYear - 4));
+
+        return view('public.mata-pajak', compact('defaultYear', 'availableYears'));
+    }
+
+    public function mataPajakApi(Request $request)
+    {
+        $currentYear = (int) now('Asia/Jakarta')->year;
+
+        $validator = Validator::make($request->all(), [
+            'tahun' => ['nullable', 'integer', 'min:2020', 'max:'.($currentYear + 1)],
+        ], [
+            'tahun.integer' => 'Tahun anggaran harus berupa angka.',
+            'tahun.min' => 'Tahun anggaran minimal 2020.',
+            'tahun.max' => 'Tahun anggaran tidak valid.',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()->first(),
+            ], 422);
+        }
+
+        $tahun = (int) ($request->input('tahun') ?: $currentYear);
+        $endpoint = (string) config('services.bapenda.mata_pajak_url');
+        $apiKey = (string) config('services.bapenda.mata_pajak_key');
+
+        if ($endpoint === '' || $apiKey === '') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Layanan data mata pajak belum dikonfigurasi.',
+            ], 500);
+        }
+
+        try {
+            $response = Http::acceptJson()
+                ->asJson()
+                ->withHeaders([
+                    'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36',
+                ])
+                ->connectTimeout(5)
+                ->timeout(25)
+                ->post($endpoint, [
+                    'api_key' => $apiKey,
+                    'tahun' => $tahun,
+                ]);
+        } catch (Throwable $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Server data realisasi pajak sedang tidak dapat diakses. Silakan coba beberapa saat lagi.',
+            ], 503);
+        }
+
+        $payload = $response->json();
+
+        if (! is_array($payload)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Respons layanan data mata pajak tidak valid.',
+            ], 502);
+        }
+
+        $status = $payload['status'] ?? $payload['Status'] ?? null;
+        $message = trim((string) ($payload['message'] ?? $payload['Message'] ?? ''));
+        $rawData = $payload['data'] ?? $payload['Data'] ?? null;
+
+        if (is_array($rawData) && isset($rawData[0]) && is_array($rawData[0])) {
+            $rawData = $rawData[0];
+        }
+
+        $statusOk = $status !== false
+            && ! (is_numeric($status) && (int) $status >= 400);
+
+        if (! $response->successful() || ! is_array($rawData) || $rawData === [] || ! $statusOk) {
+            $upstreamStatus = (int) $response->status();
+            $code = ($upstreamStatus === 404 || (string) $status === '404') ? 404 : 502;
+
+            return response()->json([
+                'success' => false,
+                'message' => $message !== '' ? $message : 'Data realisasi mata pajak tidak ditemukan.',
+            ], $code);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Data realisasi mata pajak berhasil dimuat.',
+            'data' => $this->normalizeMataPajak($rawData, $tahun),
+        ])->header('Cache-Control', 'no-store, max-age=0');
+    }
+
+    private function normalizeMataPajak(array $rawData, int $tahun): array
+    {
+        $source = array_change_key_case($rawData, CASE_LOWER);
+
+        $definitions = [
+            [
+                'kode' => 'PKB',
+                'nama' => 'Pajak Kendaraan Bermotor',
+                'deskripsi' => 'Pajak atas kepemilikan dan/atau penguasaan kendaraan bermotor.',
+                'icon' => 'bi-car-front-fill',
+                'realisasi_key' => 'pkb',
+                'target_key' => 'target_pkb',
+            ],
+            [
+                'kode' => 'BBNKB',
+                'nama' => 'Bea Balik Nama Kendaraan',
+                'deskripsi' => 'Pajak atas penyerahan hak milik kendaraan bermotor.',
+                'icon' => 'bi-arrow-left-right',
+                'realisasi_key' => 'bbnkb',
+                'target_key' => 'target_bbnkb',
+            ],
+            [
+                'kode' => 'PBBKB',
+                'nama' => 'Pajak Bahan Bakar Kendaraan',
+                'deskripsi' => 'Pajak atas penggunaan bahan bakar kendaraan bermotor.',
+                'icon' => 'bi-fuel-pump-fill',
+                'realisasi_key' => 'pbbkb',
+                'target_key' => 'target_pbbkb',
+            ],
+            [
+                'kode' => 'Pajak Rokok',
+                'nama' => 'Pajak Rokok',
+                'deskripsi' => 'Pungutan atas cukai rokok yang dipungut pemerintah.',
+                'icon' => 'bi-receipt-cutoff',
+                'realisasi_key' => 'pajak_rokok',
+                'target_key' => 'target_pajak_rokok',
+            ],
+            [
+                'kode' => 'PAP',
+                'nama' => 'Pajak Air Permukaan',
+                'deskripsi' => 'Pajak atas pengambilan dan/atau pemanfaatan air permukaan.',
+                'icon' => 'bi-droplet-fill',
+                'realisasi_key' => 'ap',
+                'target_key' => 'target_ap',
+            ],
+            [
+                'kode' => 'PAB',
+                'nama' => 'Pajak Alat Berat',
+                'deskripsi' => 'Pajak atas kepemilikan dan/atau penguasaan alat berat.',
+                'icon' => 'bi-truck-flatbed',
+                'realisasi_key' => 'ab',
+                'target_key' => 'target_ab',
+            ],
+        ];
+
+        $items = [];
+        $totalTarget = 0.0;
+        $totalRealisasi = 0.0;
+
+        foreach ($definitions as $def) {
+            $target = $this->toInfoPajakNumber($source[$def['target_key']] ?? 0);
+            $realisasi = $this->toInfoPajakNumber($source[$def['realisasi_key']] ?? 0);
+            $persentase = $target > 0 ? round(($realisasi / $target) * 100, 2) : 0.0;
+
+            $totalTarget += $target;
+            $totalRealisasi += $realisasi;
+
+            $items[] = [
+                'kode' => $def['kode'],
+                'nama' => $def['nama'],
+                'deskripsi' => $def['deskripsi'],
+                'icon' => $def['icon'],
+                'target' => $target,
+                'realisasi' => $realisasi,
+                'selisih' => $realisasi - $target,
+                'persentase' => $persentase,
+                'kontribusi' => 0.0,
+            ];
+        }
+
+        foreach ($items as &$item) {
+            $item['kontribusi'] = $totalRealisasi > 0
+                ? round(($item['realisasi'] / $totalRealisasi) * 100, 2)
+                : 0.0;
+        }
+        unset($item);
+
+        $totalPersentase = $totalTarget > 0 ? round(($totalRealisasi / $totalTarget) * 100, 2) : 0.0;
+
+        return [
+            'tahun' => $tahun,
+            'total_target' => $totalTarget,
+            'total_realisasi' => $totalRealisasi,
+            'total_selisih' => $totalRealisasi - $totalTarget,
+            'total_persentase' => $totalPersentase,
+            'items' => $items,
+            'sumber' => 'Bapenda Provinsi Riau',
+            'diperbarui' => now('Asia/Jakarta')->locale('id')->translatedFormat('d F Y, H:i:s').' WIB',
+        ];
+    }
+
     public function survei()
     {
         $kantorPelayanan = DB::table('wilayah_samsat')
