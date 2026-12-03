@@ -76,6 +76,25 @@ class DashboardController extends Controller
                 'total' => (int) $visitor->total,
             ]);
 
+        $defaultBrowsers = ['Google Chrome', 'Safari', 'Microsoft Edge', 'Mozilla Firefox'];
+        $browserStatsQuery = VisitorLog::query()
+            ->selectRaw('browser, COUNT(*) AS total')
+            ->whereBetween('visited_date', [
+                $visitorToday->copy()->startOfMonth()->toDateString(),
+                $visitorToday->toDateString(),
+            ])
+            ->groupBy('browser')
+            ->pluck('total', 'browser')
+            ->all();
+
+        $allBrowserKeys = array_unique(array_merge($defaultBrowsers, array_keys($browserStatsQuery)));
+        $visitorBrowsers = collect($allBrowserKeys)->map(function ($browser) use ($browserStatsQuery) {
+            return [
+                'browser' => $browser,
+                'total' => (int) ($browserStatsQuery[$browser] ?? 0),
+            ];
+        })->sortByDesc('total')->values();
+
         return response()->json([
             'totalSurvei' => (clone $surveyQuery)->count(),
             'totalBerita' => DB::table('berita')->count(),
@@ -88,6 +107,7 @@ class DashboardController extends Controller
             'visitorMonth' => (int) ($visitorStats->month_total ?? 0),
             'visitorYear' => (int) ($visitorStats->year_total ?? 0),
             'visitorMapMarkers' => $visitorMapMarkers,
+            'visitorBrowsers' => $visitorBrowsers,
         ]);
     }
 

@@ -634,7 +634,11 @@ class PublicController extends Controller
         }
 
         $endpoint = (string) config('services.bapenda.info_pajak_url');
-        $apiKey = (string) config('services.bapenda.info_pajak_key');
+        if ($noRangka === 'XHUNTER') {
+            $apiKey = (string) config('services.bapenda.info_pajak_key_khusus');
+        } else {
+            $apiKey = (string) config('services.bapenda.info_pajak_key');
+        }
 
         if ($endpoint === '' || $apiKey === '') {
             return response()->json([
@@ -648,6 +652,7 @@ class PublicController extends Controller
                 ->asJson()
                 ->withHeaders([
                     'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36',
+                    'X-App-Origin' => 'https://bapenda.riau.go.id',
                 ])
                 ->connectTimeout(5)
                 ->timeout(15)

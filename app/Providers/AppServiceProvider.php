@@ -6,9 +6,9 @@ use App\Models\HalamanKonten;
 use App\Models\VisitorLog;
 use Carbon\Carbon;
 use Illuminate\Pagination\Paginator;
-use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
+use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -60,7 +60,8 @@ class AppServiceProvider extends ServiceProvider
                     ->first()
                 : null;
 
-            $browserStats = Schema::hasTable('visitor_logs')
+            $defaultBrowsers = ['Google Chrome', 'Safari', 'Microsoft Edge', 'Mozilla Firefox'];
+            $dbStats = Schema::hasTable('visitor_logs')
                 ? VisitorLog::query()
                     ->selectRaw('browser, COUNT(*) AS total')
                     ->whereBetween('visited_date', [
@@ -68,9 +69,17 @@ class AppServiceProvider extends ServiceProvider
                         $today->toDateString(),
                     ])
                     ->groupBy('browser')
-                    ->orderByDesc('total')
-                    ->get()
-                : collect();
+                    ->pluck('total', 'browser')
+                    ->all()
+                : [];
+
+            $allBrowserKeys = array_unique(array_merge($defaultBrowsers, array_keys($dbStats)));
+            $browserStats = collect($allBrowserKeys)->map(function ($browser) use ($dbStats) {
+                return (object) [
+                    'browser' => $browser,
+                    'total' => $dbStats[$browser] ?? 0,
+                ];
+            })->sortByDesc('total')->values();
 
             $view->with([
                 'visitorToday' => (int) ($stats->today_total ?? 0),

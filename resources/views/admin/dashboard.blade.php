@@ -151,14 +151,33 @@
             </div>
         </div>
 
-        <div class="card card-custom overflow-hidden">
-            <div class="p-3 p-md-4 border-bottom">
-                <h3 class="h6 fw-bold mb-1">Peta Sebaran Pengunjung</h3>
-                <p class="text-muted small mb-0">Lokasi berupa perkiraan. Titik hanya muncul untuk catatan yang memiliki koordinat.</p>
+        <div class="row g-3">
+            <div class="col-12 col-lg-8">
+                <div class="card card-custom overflow-hidden h-100">
+                    <div class="p-3 p-md-4 border-bottom">
+                        <h3 class="h6 fw-bold mb-1">Peta Sebaran Pengunjung</h3>
+                        <p class="text-muted small mb-0">Lokasi berupa perkiraan. Titik hanya muncul untuk catatan yang memiliki koordinat.</p>
+                    </div>
+                    <div id="visitorMap" role="application" aria-label="Peta sebaran lokasi pengunjung website"></div>
+                    <div class="p-3 text-muted small" id="visitorMapStatus" role="status" aria-live="polite">
+                        Memuat data lokasi pengunjung...
+                    </div>
+                </div>
             </div>
-            <div id="visitorMap" role="application" aria-label="Peta sebaran lokasi pengunjung website"></div>
-            <div class="p-3 text-muted small" id="visitorMapStatus" role="status" aria-live="polite">
-                Memuat data lokasi pengunjung...
+            <div class="col-12 col-lg-4">
+                <div class="card card-custom p-3 p-md-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                        <div>
+                            <h3 class="h6 fw-bold mb-1">Browser Pengunjung</h3>
+                            <p class="text-muted small mb-0">Statistik akses bulan ini</p>
+                        </div>
+                        <span class="badge bg-light text-muted border">Bulan Ini</span>
+                    </div>
+
+                    <div id="dashboard-browser-list" class="d-flex flex-column gap-2">
+                        <div class="text-muted small"><span class="spinner-border spinner-border-sm text-success me-1"></span> Memuat statistik browser...</div>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
@@ -272,6 +291,7 @@
                 document.getElementById('visitor-month').textContent = formatNumber(result.visitorMonth);
                 document.getElementById('visitor-year').textContent = formatNumber(result.visitorYear);
                 renderVisitorMap(result.visitorMapMarkers);
+                renderVisitorBrowsers(result.visitorBrowsers);
             } catch (error) {
                 status.textContent = 'Data ringkasan dashboard dan pengunjung gagal dimuat. Muat ulang halaman untuk mencoba kembali.';
                 [
@@ -281,10 +301,62 @@
                 document.getElementById('dashboard-ikm-quality').textContent = 'Nilai SKM tidak tersedia.';
                 document.getElementById('dashboard-sak-quality').textContent = 'Nilai SAK tidak tersedia.';
                 document.getElementById('visitorMapStatus').textContent = 'Lokasi pengunjung tidak dapat dimuat.';
+                const browserList = document.getElementById('dashboard-browser-list');
+                if (browserList) browserList.innerHTML = '<div class="text-muted small">Data browser tidak dapat dimuat.</div>';
                 console.error('Gagal memuat ringkasan dashboard:', error);
             } finally {
                 dashboardSummary.removeAttribute('aria-busy');
             }
+        }
+
+        function renderVisitorBrowsers(browsers) {
+            const container = document.getElementById('dashboard-browser-list');
+            if (!container) return;
+            if (!Array.isArray(browsers) || browsers.length === 0) {
+                container.innerHTML = '<div class="text-muted small">Belum ada data browser pengunjung.</div>';
+                return;
+            }
+
+            const metaMap = {
+                'Google Chrome': { icon: 'bi-browser-chrome', color: '#16a34a', bg: 'rgba(22, 163, 74, 0.12)', label: 'Chrome' },
+                'Safari': { icon: 'bi-browser-safari', color: '#0284c7', bg: 'rgba(2, 132, 199, 0.12)', label: 'Safari' },
+                'Microsoft Edge': { icon: 'bi-browser-edge', color: '#2563eb', bg: 'rgba(37, 99, 235, 0.12)', label: 'Edge' },
+                'Mozilla Firefox': { icon: 'bi-browser-firefox', color: '#ea580c', bg: 'rgba(234, 88, 12, 0.12)', label: 'Firefox' },
+                'Opera': { icon: 'bi-browser', color: '#dc2626', bg: 'rgba(220, 38, 38, 0.12)', label: 'Opera' },
+            };
+            const defaultMeta = { icon: 'bi-globe2', color: '#64748b', bg: 'rgba(100, 116, 139, 0.12)', label: 'Lainnya' };
+
+            const totalCount = browsers.reduce((sum, b) => sum + (Number(b.total) || 0), 0);
+            const formatNumber = value => Number(value).toLocaleString('id-ID');
+
+            let html = '';
+            browsers.forEach(item => {
+                const meta = metaMap[item.browser] || { ...defaultMeta, label: item.browser };
+                const count = Number(item.total) || 0;
+                const percentage = totalCount > 0 ? Math.round((count / totalCount) * 100) : 0;
+
+                html += `
+                    <div class="p-2 px-3 rounded-3 border bg-light bg-opacity-50">
+                        <div class="d-flex align-items-center justify-content-between mb-1">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="d-flex align-items-center justify-content-center rounded-2" style="width: 28px; height: 28px; color: ${meta.color}; background: ${meta.bg};">
+                                    <i class="bi ${meta.icon} fs-6"></i>
+                                </span>
+                                <span class="fw-semibold text-dark small">${meta.label}</span>
+                            </div>
+                            <div class="text-end">
+                                <span class="fw-bold text-dark small">${formatNumber(count)}</span>
+                                <span class="text-muted small ms-1">(${percentage}%)</span>
+                            </div>
+                        </div>
+                        <div class="progress" style="height: 5px; border-radius: 4px; background-color: rgba(0,0,0,0.06);">
+                            <div class="progress-bar" style="width: ${percentage}%; background-color: ${meta.color}; border-radius: 4px;" role="progressbar" aria-valuenow="${percentage}" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
         }
 
         loadDashboardSummary();
