@@ -92,81 +92,13 @@
             <!-- Content Data -->
             <div id="matapajak-content" class="d-none">
 
-                <!-- Ringkasan Keseluruhan -->
-                <div class="mata-pajak-summary mb-4">
-                    <div class="row g-4 align-items-center">
-                        <div class="col-lg-5">
-                            <div class="summary-kicker">
-                                TOTAL REALISASI TAHUN <span id="summary-tahun">{{ $defaultYear }}</span>
-                            </div>
-                            <div class="summary-total-value" id="summary-realisasi">Rp 0</div>
-                            <div class="summary-subtext">
-                                Sumber: <span id="summary-sumber">Bapenda Provinsi Riau</span> &middot;
-                                Diperbarui: <span id="summary-diperbarui">-</span>
-                            </div>
-                        </div>
-
-                        <div class="col-lg-7">
-                            <div class="row g-3">
-                                <div class="col-sm-4">
-                                    <div class="summary-metric-tile">
-                                        <span>Total Target</span>
-                                        <strong id="summary-target">Rp 0</strong>
-                                    </div>
-                                </div>
-                                <div class="col-sm-4">
-                                    <div class="summary-metric-tile">
-                                        <span>Selisih Target</span>
-                                        <strong id="summary-selisih">Rp 0</strong>
-                                    </div>
-                                </div>
-                                <div class="col-sm-4">
-                                    <div class="summary-metric-tile">
-                                        <span>Capaian Total</span>
-                                        <strong class="text-warning" id="summary-persentase">0%</strong>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="summary-progress mt-3">
-                                <div class="summary-progress-bar" id="summary-progress-bar" style="width: 0%"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
                 <!-- Grid 6 Mata Pajak -->
-                <div class="row g-4 mb-5" id="matapajak-grid"></div>
+                <div class="row g-4" id="matapajak-grid"></div>
 
-                <!-- Tabel Rincian -->
-                <div class="mata-pajak-table-card">
-                    <div class="mata-pajak-table-head">
-                        <div>
-                            <h5 class="mb-1">Tabel Rincian Target &amp; Realisasi</h5>
-                            <p class="text-muted small mb-0">Perbandingan angka target, realisasi, dan persentase capaian masing-masing mata pajak.</p>
-                        </div>
-                    </div>
-                    <div class="table-responsive">
-                        <table class="table mata-pajak-table align-middle mb-0">
-                            <thead>
-                                <tr>
-                                    <th class="text-center" style="width: 52px;">No</th>
-                                    <th>Mata Pajak</th>
-                                    <th>Target (Rp)</th>
-                                    <th>Realisasi (Rp)</th>
-                                    <th>Selisih (Rp)</th>
-                                    <th class="text-end">Capaian</th>
-                                </tr>
-                            </thead>
-                            <tbody id="matapajak-table-body"></tbody>
-                            <tfoot id="matapajak-table-foot"></tfoot>
-                        </table>
-                    </div>
-                </div>
-
-                <p class="pajak-note mt-3 mb-0">
+                <p class="pajak-note mt-4 mb-0">
                     <i class="bi bi-info-circle"></i>
-                    Data ditampilkan secara realtime dari layanan API Bapenda Provinsi Riau untuk tahun anggaran <strong id="note-tahun">{{ $defaultYear }}</strong>.
+                    Data ditampilkan secara realtime dari layanan API <span id="note-sumber">Bapenda Provinsi Riau</span> untuk tahun anggaran <strong id="note-tahun">{{ $defaultYear }}</strong>.
+                    Diperbarui: <strong id="note-diperbarui">-</strong>.
                 </p>
 
             </div>
@@ -192,18 +124,9 @@
             const alertTextEl = document.getElementById('matapajak-alert-text');
 
             const gridEl = document.getElementById('matapajak-grid');
-            const tableBodyEl = document.getElementById('matapajak-table-body');
-            const tableFootEl = document.getElementById('matapajak-table-foot');
-
-            const summaryTahunEl = document.getElementById('summary-tahun');
-            const summaryRealisasiEl = document.getElementById('summary-realisasi');
-            const summaryTargetEl = document.getElementById('summary-target');
-            const summarySelisihEl = document.getElementById('summary-selisih');
-            const summaryPersentaseEl = document.getElementById('summary-persentase');
-            const summaryProgressEl = document.getElementById('summary-progress-bar');
-            const summarySumberEl = document.getElementById('summary-sumber');
-            const summaryDiperbaruiEl = document.getElementById('summary-diperbarui');
+            const noteSumberEl = document.getElementById('note-sumber');
             const noteTahunEl = document.getElementById('note-tahun');
+            const noteDiperbaruiEl = document.getElementById('note-diperbarui');
 
             let activeController = null;
 
@@ -273,24 +196,19 @@
             function renderData(data) {
                 const items = Array.isArray(data.items) ? data.items : [];
 
-                summaryTahunEl.textContent = data.tahun;
+                noteSumberEl.textContent = data.sumber || 'Bapenda Provinsi Riau';
                 noteTahunEl.textContent = data.tahun;
-                summaryRealisasiEl.textContent = formatRupiah(data.total_realisasi);
-                summaryTargetEl.textContent = formatRupiah(data.total_target);
-                summarySelisihEl.textContent = formatSignedRupiah(data.total_selisih);
-                summaryPersentaseEl.textContent = formatPercent(data.total_persentase);
-                summaryProgressEl.style.width = Math.min(100, Math.max(0, Number(data.total_persentase) || 0)) + '%';
-                summarySumberEl.textContent = data.sumber || 'Bapenda Provinsi Riau';
-                summaryDiperbaruiEl.textContent = data.diperbarui || '-';
+                noteDiperbaruiEl.textContent = data.diperbarui || '-';
 
                 gridEl.innerHTML = items.map(item => {
                     const pct = Number(item.persentase) || 0;
                     const barWidth = Math.min(100, Math.max(0, pct));
                     const tier = getProgressTier(pct);
+                    const tema = escapeHtml(item.tema || 'default');
 
                     return `
                         <div class="col-md-6 col-xl-4">
-                            <article class="mata-pajak-card">
+                            <article class="mata-pajak-card mata-pajak-card--${tema}">
                                 <div class="mata-pajak-card-top">
                                     <div class="mata-pajak-icon">
                                         <i class="bi ${escapeHtml(item.icon || 'bi-cash-stack')}"></i>
@@ -333,39 +251,6 @@
                         </div>
                     `;
                 }).join('');
-
-                tableBodyEl.innerHTML = items.map((item, idx) => {
-                    const pct = Number(item.persentase) || 0;
-                    const tier = getProgressTier(pct);
-                    const selisihClass = item.selisih >= 0 ? 'text-success fw-bold' : 'text-muted';
-
-                    return `
-                        <tr>
-                            <td class="text-center text-muted fw-semibold">${idx + 1}</td>
-                            <td>
-                                <div class="fw-bold text-dark">${escapeHtml(item.nama)}</div>
-                                <small class="text-muted">${escapeHtml(item.kode)}</small>
-                            </td>
-                            <td class="tabular-num">${formatRupiah(item.target)}</td>
-                            <td class="tabular-num fw-bold text-dark">${formatRupiah(item.realisasi)}</td>
-                            <td class="tabular-num ${selisihClass}">${formatSignedRupiah(item.selisih)}</td>
-                            <td class="text-end">
-                                <span class="mata-pajak-status ${tier.badgeClass}">${formatPercent(pct)}</span>
-                            </td>
-                        </tr>
-                    `;
-                }).join('');
-
-                const totalSelisihClass = (data.total_selisih ?? 0) >= 0 ? 'text-success' : 'text-dark';
-                tableFootEl.innerHTML = `
-                    <tr>
-                        <td colspan="2" class="fw-extrabold text-dark">TOTAL 6 MATA PAJAK</td>
-                        <td class="tabular-num fw-bold text-dark">${formatRupiah(data.total_target)}</td>
-                        <td class="tabular-num fw-extrabold text-success">${formatRupiah(data.total_realisasi)}</td>
-                        <td class="tabular-num fw-bold ${totalSelisihClass}">${formatSignedRupiah(data.total_selisih)}</td>
-                        <td class="text-end fw-extrabold text-dark">${formatPercent(data.total_persentase)}</td>
-                    </tr>
-                `;
 
                 loadingEl.classList.add('d-none');
                 contentEl.classList.remove('d-none');

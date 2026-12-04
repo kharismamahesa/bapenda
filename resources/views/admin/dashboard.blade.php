@@ -317,14 +317,16 @@
                 return;
             }
 
+            const browserIcon = name => "{{ asset('images/browsers') }}/" + name + '.png';
             const metaMap = {
-                'Google Chrome': { icon: 'bi-browser-chrome', color: '#16a34a', bg: 'rgba(22, 163, 74, 0.12)', label: 'Chrome' },
-                'Safari': { icon: 'bi-browser-safari', color: '#0284c7', bg: 'rgba(2, 132, 199, 0.12)', label: 'Safari' },
-                'Microsoft Edge': { icon: 'bi-browser-edge', color: '#2563eb', bg: 'rgba(37, 99, 235, 0.12)', label: 'Edge' },
-                'Mozilla Firefox': { icon: 'bi-browser-firefox', color: '#ea580c', bg: 'rgba(234, 88, 12, 0.12)', label: 'Firefox' },
-                'Opera': { icon: 'bi-browser', color: '#dc2626', bg: 'rgba(220, 38, 38, 0.12)', label: 'Opera' },
+                'Google Chrome': { icon: browserIcon('chrome'), color: '#16a34a', bg: 'rgba(22, 163, 74, 0.12)', label: 'Chrome' },
+                'Safari': { icon: browserIcon('safari'), color: '#0284c7', bg: 'rgba(2, 132, 199, 0.12)', label: 'Safari' },
+                'Microsoft Edge': { icon: browserIcon('edge'), color: '#2563eb', bg: 'rgba(37, 99, 235, 0.12)', label: 'Edge' },
+                'Mozilla Firefox': { icon: browserIcon('firefox'), color: '#ea580c', bg: 'rgba(234, 88, 12, 0.12)', label: 'Firefox' },
+                'Opera': { icon: browserIcon('opera'), color: '#dc2626', bg: 'rgba(220, 38, 38, 0.12)', label: 'Opera' },
+                'Internet Explorer': { icon: browserIcon('ie'), color: '#0078d7', bg: 'rgba(0, 120, 215, 0.12)', label: 'Internet Explorer' },
             };
-            const defaultMeta = { icon: 'bi-globe2', color: '#64748b', bg: 'rgba(100, 116, 139, 0.12)', label: 'Lainnya' };
+            const defaultMeta = { icon: browserIcon('other'), color: '#64748b', bg: 'rgba(100, 116, 139, 0.12)', label: 'Lainnya' };
 
             const totalCount = browsers.reduce((sum, b) => sum + (Number(b.total) || 0), 0);
             const formatNumber = value => Number(value).toLocaleString('id-ID');
@@ -339,8 +341,8 @@
                     <div class="p-2 px-3 rounded-3 border bg-light bg-opacity-50">
                         <div class="d-flex align-items-center justify-content-between mb-1">
                             <div class="d-flex align-items-center gap-2">
-                                <span class="d-flex align-items-center justify-content-center rounded-2" style="width: 28px; height: 28px; color: ${meta.color}; background: ${meta.bg};">
-                                    <i class="bi ${meta.icon} fs-6"></i>
+                                <span class="d-flex align-items-center justify-content-center rounded-2" style="width: 28px; height: 28px; background: ${meta.bg};">
+                                    <img src="${meta.icon}" alt="" width="18" height="18" style="object-fit: contain;">
                                 </span>
                                 <span class="fw-semibold text-dark small">${meta.label}</span>
                             </div>

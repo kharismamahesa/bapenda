@@ -134,19 +134,19 @@
                         </div>
                         @forelse ($visitorBrowserStats as $browserStat)
                             @php
-                                [$browserIcon, $browserLabel] = match ($browserStat->browser) {
-                                    'Google Chrome' => ['bi-browser-chrome', 'Chrome'],
-                                    'Microsoft Edge' => ['bi-browser-edge', 'Edge'],
-                                    'Mozilla Firefox' => ['bi-browser-firefox', 'Firefox'],
-                                    'Safari' => ['bi-browser-safari', 'Safari'],
-                                    'Opera' => ['bi-browser', 'Opera'],
-                                    'Internet Explorer' => ['bi-browser', 'Internet Explorer'],
-                                    default => ['bi-globe2', 'Lainnya'],
+                                [$browserIcon, $browserLabel, $browserClass] = match ($browserStat->browser) {
+                                    'Google Chrome' => ['chrome', 'Chrome', 'chrome'],
+                                    'Microsoft Edge' => ['edge', 'Edge', 'edge'],
+                                    'Mozilla Firefox' => ['firefox', 'Firefox', 'firefox'],
+                                    'Safari' => ['safari', 'Safari', 'safari'],
+                                    'Opera' => ['opera', 'Opera', 'opera'],
+                                    'Internet Explorer' => ['ie', 'Internet Explorer', 'ie'],
+                                    default => ['other', 'Lainnya', 'other'],
                                 };
                             @endphp
-                            <div class="footer-browser-row">
-                                <span><i class="bi {{ $browserIcon }}"
-                                        aria-hidden="true"></i>{{ $browserLabel }}</span>
+                            <div class="footer-browser-row footer-browser-row--{{ $browserClass }}">
+                                <span><img src="{{ asset('images/browsers/' . $browserIcon . '.png') }}"
+                                        alt="" class="footer-browser-icon" aria-hidden="true">{{ $browserLabel }}</span>
                                 <strong>{{ number_format($browserStat->total) }}</strong>
                             </div>
                         @empty

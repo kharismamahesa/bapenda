@@ -133,9 +133,6 @@
                 </form>
 
                 <div class="footer-text">
-                    <p class="mb-1 text-muted">
-                        Kredensial Default: <strong class="text-dark">admin</strong> / <strong class="text-dark">password123</strong>
-                    </p>
                     <small>&copy; {{ date('Y') }} Badan Pendapatan Daerah Provinsi Riau.</small>
                 </div>
             </div>

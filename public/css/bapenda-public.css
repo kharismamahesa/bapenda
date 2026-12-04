@@ -831,11 +831,11 @@ footer a:hover {
     gap: 8px;
 }
 
-.footer-browser-row i {
-    width: 15px;
-    color: #f3c34b;
-    font-size: 14px;
-    text-align: center;
+.footer-browser-icon {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
+    object-fit: contain;
 }
 
 .footer-browser-row strong {
@@ -2485,79 +2485,15 @@ footer a:hover {
     gap: 14px;
 }
 
-/* Summary Strip */
-.mata-pajak-summary {
-    background: linear-gradient(135deg, #063b21 0%, var(--primary-dark) 55%, var(--primary) 100%);
-    color: #ffffff;
-    border-radius: 16px;
-    padding: 28px 30px;
-    box-shadow: 0 12px 30px rgba(7, 92, 50, .14);
-}
-
-.summary-kicker {
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 1.5px;
-    color: var(--accent);
-    margin-bottom: 6px;
-}
-
-.summary-total-value {
-    font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
-    font-size: clamp(26px, 3.6vw, 38px);
-    font-weight: 800;
-    line-height: 1.15;
-    letter-spacing: -.5px;
-    font-variant-numeric: tabular-nums;
-    margin-bottom: 8px;
-}
-
-.summary-subtext {
-    font-size: 12px;
-    color: rgba(255, 255, 255, .75);
-}
-
-.summary-metric-tile {
-    background: rgba(255, 255, 255, .1);
-    border: 1px solid rgba(255, 255, 255, .14);
-    border-radius: 12px;
-    padding: 13px 15px;
-    height: 100%;
-}
-
-.summary-metric-tile span {
-    display: block;
-    font-size: 11px;
-    color: rgba(255, 255, 255, .72);
-    margin-bottom: 4px;
-}
-
-.summary-metric-tile strong {
-    display: block;
-    font-size: 15px;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-    word-break: break-word;
-}
-
-.summary-progress {
-    height: 8px;
-    background: rgba(255, 255, 255, .18);
-    border-radius: 50px;
-    overflow: hidden;
-}
-
-.summary-progress-bar {
-    height: 100%;
-    background: var(--accent);
-    border-radius: 50px;
-    transition: width .5s ease;
-}
-
 /* 6 Tax Cards */
 .mata-pajak-card {
+    --mp-accent: var(--primary);
+    --mp-accent-dark: var(--primary-dark);
+    --mp-soft: #e8f6ed;
+    --mp-soft-border: #cce7d4;
     background: #ffffff;
     border: 1px solid #e4ece6;
+    border-top: 4px solid var(--mp-accent);
     border-radius: 14px;
     padding: 24px;
     height: 100%;
@@ -2570,6 +2506,7 @@ footer a:hover {
     transform: translateY(-4px);
     box-shadow: 0 12px 30px rgba(0, 0, 0, .06);
     border-color: #c2e2cc;
+    border-top-color: var(--mp-accent);
 }
 
 .mata-pajak-card-top {
@@ -2583,8 +2520,8 @@ footer a:hover {
     width: 44px;
     height: 44px;
     border-radius: 11px;
-    background: #e8f6ed;
-    color: var(--primary);
+    background: var(--mp-soft);
+    color: var(--mp-accent-dark);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2597,9 +2534,9 @@ footer a:hover {
     font-weight: 800;
     letter-spacing: .6px;
     text-transform: uppercase;
-    color: #5b6d62;
-    background: #f3f7f4;
-    border: 1px solid #e3ebe5;
+    color: var(--mp-accent-dark);
+    background: var(--mp-soft);
+    border: 1px solid var(--mp-soft-border);
     padding: 4px 9px;
     border-radius: 6px;
 }
@@ -2650,8 +2587,8 @@ footer a:hover {
 }
 
 .mata-pajak-amount-box {
-    background: #f7fbf8;
-    border: 1px solid #e6f0e8;
+    background: var(--mp-soft);
+    border: 1px solid var(--mp-soft-border);
     border-radius: 10px;
     padding: 12px 14px;
     margin-bottom: 14px;
@@ -2671,7 +2608,7 @@ footer a:hover {
     font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
     font-size: 21px;
     font-weight: 800;
-    color: var(--primary-dark);
+    color: var(--mp-accent-dark);
     font-variant-numeric: tabular-nums;
     line-height: 1.2;
 }
@@ -2710,6 +2647,59 @@ footer a:hover {
     background: #64748b;
 }
 
+/* Warna tema per mata pajak */
+.mata-pajak-card--pkb {
+    --mp-accent: #168447;
+    --mp-accent-dark: #075c32;
+    --mp-soft: #e8f6ed;
+    --mp-soft-border: #cce7d4;
+}
+
+.mata-pajak-card--bbnkb {
+    --mp-accent: #f59e0b;
+    --mp-accent-dark: #b45309;
+    --mp-soft: #fef3c7;
+    --mp-soft-border: #fde68a;
+}
+
+.mata-pajak-card--pbbkb {
+    --mp-accent: #2563eb;
+    --mp-accent-dark: #1d4ed8;
+    --mp-soft: #e0ecff;
+    --mp-soft-border: #bfdbfe;
+}
+
+.mata-pajak-card--rokok {
+    --mp-accent: #dc2626;
+    --mp-accent-dark: #b91c1c;
+    --mp-soft: #fee2e2;
+    --mp-soft-border: #fecaca;
+}
+
+.mata-pajak-card--pap {
+    --mp-accent: #0891b2;
+    --mp-accent-dark: #0e7490;
+    --mp-soft: #cffafe;
+    --mp-soft-border: #a5f3fc;
+}
+
+.mata-pajak-card--pab {
+    --mp-accent: #7c3aed;
+    --mp-accent-dark: #6d28d9;
+    --mp-soft: #ede9fe;
+    --mp-soft-border: #ddd6fe;
+}
+
+.mata-pajak-card .mata-pajak-progress-bar {
+    background: var(--mp-accent);
+}
+
+.mata-pajak-card .mata-pajak-status {
+    background: var(--mp-soft);
+    color: var(--mp-accent-dark);
+    border: 1px solid var(--mp-soft-border);
+}
+
 .mata-pajak-progress-meta {
     display: flex;
     justify-content: space-between;
@@ -2739,55 +2729,6 @@ footer a:hover {
     font-weight: 700;
     color: var(--dark);
     font-variant-numeric: tabular-nums;
-}
-
-/* Breakdown Table */
-.mata-pajak-table-card {
-    background: #ffffff;
-    border: 1px solid #e4ece6;
-    border-radius: 14px;
-    overflow: hidden;
-}
-
-.mata-pajak-table-head {
-    padding: 20px 24px;
-    border-bottom: 1px solid #edf2ee;
-}
-
-.mata-pajak-table-head h5 {
-    font-size: 16px;
-    font-weight: 800;
-    color: var(--dark);
-}
-
-.mata-pajak-table thead th {
-    background: #f7fbf8;
-    font-size: 11.5px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: .5px;
-    color: #55685d;
-    padding: 13px 16px;
-    border-bottom: 1px solid #e4ece6;
-    white-space: nowrap;
-}
-
-.mata-pajak-table tbody td {
-    padding: 14px 16px;
-    font-size: 13.5px;
-    border-bottom: 1px solid #f0f4f1;
-}
-
-.mata-pajak-table tfoot td {
-    background: #f0f8f2;
-    padding: 15px 16px;
-    font-size: 13.5px;
-    border-top: 2px solid #d5ead9;
-}
-
-.tabular-num {
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
 }
 
 /* Skeleton Loader */
@@ -2828,9 +2769,5 @@ footer a:hover {
 
     .mata-pajak-year-field {
         flex: 1;
-    }
-
-    .mata-pajak-summary {
-        padding: 22px 20px;
     }
 }
