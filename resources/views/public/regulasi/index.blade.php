@@ -79,7 +79,7 @@
                                 @endif
 
                                 <div class="regulasi-actions">
-                                    @if($item->file)
+                                    @if($item->file_url)
                                         <a href="{{ route('regulasi.download', $item->id_regulasi) }}" class="btn-regulasi-download">
                                             <i class="bi bi-download"></i>
                                             Unduh Dokumen

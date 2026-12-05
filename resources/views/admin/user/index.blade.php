@@ -327,7 +327,8 @@ $(document).ready(function () {
             if (result.isConfirmed) {
                 $.ajax({
                     url: "{{ url('admin/users') }}/" + id,
-                    type: "DELETE",
+                    type: "POST",
+                    data: { _method: "DELETE" },
                     success: function (res) {
                         if (res.success) {
                             table.ajax.reload(null, false);

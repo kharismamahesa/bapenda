@@ -92,7 +92,7 @@ class RegulasiController extends Controller
                 ? '<small class="text-muted d-block text-truncate" style="max-width: 340px;">'.e($item->keterangan).'</small>'
                 : '';
 
-            $fileBadge = $item->file
+            $fileBadge = $item->file_url
                 ? '<a href="'.route('regulasi.download', $item->id_regulasi).'" target="_blank" class="btn btn-sm btn-light border text-success" title="Unduh file">
                         <i class="bi bi-file-earmark-arrow-down"></i> '.strtoupper(e($item->file_extension ?: 'FILE')).'
                     </a>'
@@ -302,7 +302,7 @@ class RegulasiController extends Controller
             File::makeDirectory($destination, 0755, true);
         }
 
-        $extension = strtolower($file->getClientOriginalExtension());
+        $extension = strtolower($file->extension());
         $hash = md5(time().'_'.rand(1000, 9999));
         $fileName = $hash.'.'.$extension;
 

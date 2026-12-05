@@ -25,6 +25,31 @@ class HalamanKonten extends Model
         'urutan' => 'integer',
     ];
 
+    public function getGambarUrlAttribute()
+    {
+        if (! $this->gambar) {
+            return null;
+        }
+
+        if (preg_match('/^https?:\/\//i', $this->gambar)) {
+            return $this->gambar;
+        }
+
+        $relative = ltrim(str_replace('\\', '/', $this->gambar), '/');
+        $candidates = array_unique([
+            $relative,
+            'uploads/halaman/'.$relative,
+        ]);
+
+        foreach ($candidates as $path) {
+            if (file_exists(public_path($path))) {
+                return asset($path);
+            }
+        }
+
+        return null;
+    }
+
     /**
      * Generate slug otomatis dari judul.
      */

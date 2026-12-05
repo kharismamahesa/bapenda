@@ -34,6 +34,11 @@ class Regulasi extends Model
 
     public function getFileUrlAttribute()
     {
+        return $this->resolveFileUrl();
+    }
+
+    protected function resolveFileUrl()
+    {
         if (! $this->file) {
             return null;
         }
@@ -42,7 +47,19 @@ class Regulasi extends Model
             return $this->file;
         }
 
-        return asset('uploads/regulasi/'.basename(str_replace('\\', '/', $this->file)));
+        $relative = ltrim(str_replace('\\', '/', $this->file), '/');
+        $candidates = array_unique([
+            $relative,
+            'uploads/regulasi/'.basename($relative),
+        ]);
+
+        foreach ($candidates as $path) {
+            if (file_exists(public_path($path))) {
+                return asset($path);
+            }
+        }
+
+        return null;
     }
 
     public function getFileExtensionAttribute()

@@ -17,7 +17,6 @@ return new class extends Migration
                 $table->string('id_berita_kategori', 10)->default('1');
                 $table->string('judul', 250);
                 $table->text('isi');
-                $table->string('thumbnail', 250)->nullable();
                 $table->string('gambar', 250)->nullable();
                 $table->dateTime('tanggal_berita')->nullable();
                 $table->integer('counter')->default(0);

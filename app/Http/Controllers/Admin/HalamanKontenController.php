@@ -77,7 +77,7 @@ class HalamanKontenController extends Controller
         foreach ($items as $item) {
             // Tentukan tipe konten
             $hasIsi = ! empty($item->isi);
-            $hasGambar = ! empty($item->gambar);
+            $hasGambar = ! empty($item->gambar_url);
 
             if ($hasIsi && $hasGambar) {
                 $tipeBadge = '<span class="badge bg-success-subtle text-success-emphasis border border-success-subtle px-2 py-1">Teks & Gambar</span>';
@@ -97,7 +97,7 @@ class HalamanKontenController extends Controller
                 'judul' => '
                     <div class="d-flex align-items-center gap-3">
                         '.($hasGambar
-                            ? '<img src="/uploads/halaman/'.e($item->gambar).'" alt="'.e($item->judul).'" class="rounded-2 border flex-shrink-0" style="width: 44px; height: 44px; object-fit: cover;" onerror="this.style.display=\'none\'">'
+                            ? '<img src="'.e($item->gambar_url).'" alt="'.e($item->judul).'" class="rounded-2 border flex-shrink-0" style="width: 44px; height: 44px; object-fit: cover;" onerror="this.style.display=\'none\'">'
                             : '<div class="rounded-2 border flex-shrink-0 d-flex align-items-center justify-content-center bg-light" style="width: 44px; height: 44px;"><i class="bi bi-file-earmark-text text-muted"></i></div>'
                         ).'
                         <div class="min-w-0">
@@ -150,12 +150,12 @@ class HalamanKontenController extends Controller
             'isi' => 'nullable|string',
             'menu_parent' => 'nullable|in:profil,layanan',
             'urutan' => 'nullable|integer|min:0|max:4294967295',
-            'gambar' => 'nullable|image|mimes:jpeg,png,jpg,webp,svg|max:5120',
+            'gambar' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
         ], [
             'judul.required' => 'Judul halaman wajib diisi.',
             'judul.max' => 'Judul halaman maksimal 255 karakter.',
             'gambar.image' => 'File harus berupa gambar.',
-            'gambar.mimes' => 'Format gambar harus jpeg, png, jpg, webp, atau svg.',
+            'gambar.mimes' => 'Format gambar harus jpeg, png, jpg, atau webp.',
             'gambar.max' => 'Ukuran gambar maksimal 5MB.',
         ]);
 
@@ -181,7 +181,7 @@ class HalamanKontenController extends Controller
         $gambarName = null;
         if ($request->hasFile('gambar')) {
             $file = $request->file('gambar');
-            $extension = $file->getClientOriginalExtension();
+            $extension = strtolower($file->extension());
             $hash = md5(time().'_'.rand(1000, 9999));
             $gambarName = $hash.'.'.$extension;
 
@@ -235,7 +235,7 @@ class HalamanKontenController extends Controller
                 'urutan' => $halaman->urutan,
                 'isi' => $halaman->isi,
                 'gambar' => $halaman->gambar,
-                'gambar_url' => $halaman->gambar ? '/uploads/halaman/'.$halaman->gambar : null,
+                'gambar_url' => $halaman->gambar_url,
                 'updated_at' => $halaman->updated_at ? $halaman->updated_at->format('d F Y, H:i') : '-',
             ],
         ]);
@@ -264,12 +264,12 @@ class HalamanKontenController extends Controller
             'isi' => 'nullable|string',
             'menu_parent' => 'nullable|in:profil,layanan',
             'urutan' => 'nullable|integer|min:0|max:4294967295',
-            'gambar' => 'nullable|image|mimes:jpeg,png,jpg,webp,svg|max:5120',
+            'gambar' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
         ], [
             'judul.required' => 'Judul halaman wajib diisi.',
             'judul.max' => 'Judul halaman maksimal 255 karakter.',
             'gambar.image' => 'File harus berupa gambar.',
-            'gambar.mimes' => 'Format gambar harus jpeg, png, jpg, webp, atau svg.',
+            'gambar.mimes' => 'Format gambar harus jpeg, png, jpg, atau webp.',
             'gambar.max' => 'Ukuran gambar maksimal 5MB.',
         ]);
 
@@ -316,7 +316,7 @@ class HalamanKontenController extends Controller
             }
 
             $file = $request->file('gambar');
-            $extension = $file->getClientOriginalExtension();
+            $extension = strtolower($file->extension());
             $hash = md5(time().'_'.rand(1000, 9999));
             $gambarName = $hash.'.'.$extension;
 

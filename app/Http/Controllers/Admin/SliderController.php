@@ -49,7 +49,7 @@ class SliderController extends Controller
 
         $data = $items->map(function (Slider $slider) {
             $title = trim($slider->judul_putih.' '.$slider->judul_kuning);
-            $image = '<img src="'.e(asset('uploads/slider/'.$slider->gambar)).'" alt="'.e($title).'" class="rounded-2 border" style="width: 120px; height: 68px; object-fit: cover;">';
+            $image = '<img src="'.e($slider->gambar_url).'" alt="'.e($title).'" class="rounded-2 border" style="width: 120px; height: 68px; object-fit: cover;" onerror="this.onerror=null;this.src=\''.asset('images/no-image.svg').'\'">';
             $status = $slider->status
                 ? '<span class="badge bg-success-subtle text-success-emphasis border border-success-subtle">Aktif</span>'
                 : '<span class="badge bg-secondary-subtle text-secondary-emphasis border">Nonaktif</span>';

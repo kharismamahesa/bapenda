@@ -472,7 +472,8 @@ $(document).ready(function () {
             if (result.isConfirmed) {
                 $.ajax({
                     url: "{{ url('admin/halaman-konten') }}/" + id,
-                    type: 'DELETE',
+                    type: 'POST',
+                    data: { _method: 'DELETE' },
                     success: function (res) {
                         table.ajax.reload(null, false);
                         Swal.fire({

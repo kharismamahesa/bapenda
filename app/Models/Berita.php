@@ -17,7 +17,6 @@ class Berita extends Model
         'id_berita_kategori',
         'judul',
         'isi',
-        'thumbnail',
         'gambar',
         'tanggal_berita',
         'counter',
@@ -37,22 +36,16 @@ class Berita extends Model
         return $this->belongsTo(User::class, 'created_by', 'id');
     }
 
-    public function getThumbnailUrlAttribute()
-    {
-        return $this->resolveImageUrl($this->thumbnail);
-    }
-
     public function getGambarUrlAttribute()
     {
-        return $this->resolveImageUrl($this->gambar);
+        return $this->resolveImageUrl($this->gambar)
+            ?? asset('images/no-image.svg');
     }
 
     protected function resolveImageUrl($file)
     {
-        $placeholder = asset('images/no-image.svg');
-
         if (! $file) {
-            return $placeholder;
+            return null;
         }
 
         if (preg_match('/^https?:\/\//i', $file)) {
@@ -71,7 +64,7 @@ class Berita extends Model
             }
         }
 
-        return $placeholder;
+        return null;
     }
 
     public function getStatusBadgeAttribute()

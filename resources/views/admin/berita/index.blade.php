@@ -130,7 +130,7 @@
                     <!-- Gambar / Sampul -->
                     <div class="mb-3">
                         <label class="form-label fw-semibold small text-muted" for="gambar">
-                            Gambar Sampul / Thumbnail <small class="text-muted fw-normal">(Maks. 2MB, JPG/PNG/WebP)</small>
+                            Gambar Sampul <small class="text-muted fw-normal">(Maks. 2MB, JPG/PNG/WebP)</small>
                         </label>
                         <input type="file" id="gambar" name="gambar" class="form-control" accept="image/jpeg,image/png,image/jpg,image/webp">
                         <div class="invalid-feedback d-block" id="err-gambar"></div>
@@ -179,7 +179,7 @@
             </div>
 
             <div class="modal-body">
-                <img id="view-gambar" src="" alt="Thumbnail" class="w-100 rounded-3 mb-3 border" style="max-height: 320px; object-fit: cover;" loading="lazy" decoding="async"
+                <img id="view-gambar" src="" alt="Gambar Berita" class="w-100 rounded-3 mb-3 border" style="max-height: 320px; object-fit: cover;" loading="lazy" decoding="async"
                     onerror="this.onerror=null;this.src='{{ asset('images/no-image.svg') }}';">
                 <div class="mb-3">
                     <div class="d-flex align-items-center gap-2 mb-2">
@@ -515,7 +515,8 @@ $(document).ready(function () {
             if (result.isConfirmed) {
                 $.ajax({
                     url: "{{ url('admin/berita') }}/" + id,
-                    type: 'DELETE',
+                    type: 'POST',
+                    data: { _method: 'DELETE' },
                     success: function (res) {
                         table.ajax.reload(null, false);
                         Swal.fire({

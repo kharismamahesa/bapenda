@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\SurveiController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\VideoController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\MaintenanceController;
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SurveiApiController;
@@ -43,9 +44,14 @@ Route::get('/realisasi-mata-pajak', [PublicController::class, 'mataPajak'])->nam
 Route::get('/api/realisasi-mata-pajak', [PublicController::class, 'mataPajakApi'])->middleware('throttle:20,1')->name('mata-pajak.api');
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 
+// Maintenance: clear cache & cek folder upload. Wajib ?token=MAINTENANCE_TOKEN
+Route::get('/maintenance/{action}', [MaintenanceController::class, 'run'])
+    ->where('action', 'clear|cache|config|config-cache|route|view|view-cache|compiled|fix-uploads|logs')
+    ->name('maintenance.run');
+
 // Auth Routes
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1')->name('login.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // Halaman /admin diarahkan ke login (bila belum terautentikasi) atau ke dashboard (bila sudah terautentikasi)

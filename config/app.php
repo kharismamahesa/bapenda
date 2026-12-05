@@ -59,6 +59,10 @@ return [
 
     'asset_url' => env('ASSET_URL'),
 
+    'public_path' => env('PUBLIC_PATH'),
+
+    'maintenance_token' => env('MAINTENANCE_TOKEN'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

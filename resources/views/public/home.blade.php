@@ -39,7 +39,7 @@
                 <div class="carousel-inner h-100">
                     @foreach ($sliders as $slider)
                         <div class="carousel-item h-100 {{ $loop->first ? 'active' : '' }}"
-                            style="background-image: linear-gradient(90deg, rgba(3, 35, 22, .85), rgba(3, 35, 22, .45), rgba(3, 35, 22, .2)), linear-gradient(0deg, rgba(0, 0, 0, .35), transparent 50%), url('{{ asset('uploads/slider/'.$slider->gambar) }}')">
+                            style="background-image: linear-gradient(90deg, rgba(3, 35, 22, .85), rgba(3, 35, 22, .45), rgba(3, 35, 22, .2)), linear-gradient(0deg, rgba(0, 0, 0, .35), transparent 50%), url('{{ $slider->gambar_url }}')">
                             <div class="hero-content">
                                 <div class="inner">
                                     {{-- <div class="hero-label">

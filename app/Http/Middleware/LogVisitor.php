@@ -86,17 +86,15 @@ class LogVisitor
         }
 
         try {
-            $response = Http::timeout(3)->get("http://ip-api.com/json/{$ipAddress}", [
-                'fields' => 'status,city,regionName,country,lat,lon',
-            ]);
+            $response = Http::timeout(3)->acceptJson()->get("https://ipwho.is/{$ipAddress}");
 
-            if ($response->successful() && $response->json('status') === 'success') {
+            if ($response->successful() && $response->json('success') === true) {
                 return [
                     'city' => $response->json('city'),
-                    'region' => $response->json('regionName'),
+                    'region' => $response->json('region'),
                     'country' => $response->json('country'),
-                    'latitude' => $response->json('lat'),
-                    'longitude' => $response->json('lon'),
+                    'latitude' => $response->json('latitude'),
+                    'longitude' => $response->json('longitude'),
                 ];
             }
         } catch (Throwable $exception) {

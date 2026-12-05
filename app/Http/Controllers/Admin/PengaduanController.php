@@ -4,16 +4,19 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Pengaduan;
-use App\Mail\PengaduanReplyMail;
 use App\Models\PengaduanBalas;
+use App\Services\EmailService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 use Throwable;
 
 class PengaduanController extends Controller
 {
+    public function __construct(private readonly EmailService $emailService)
+    {
+    }
+
     public function index()
     {
         $user = auth()->user();
@@ -152,8 +155,13 @@ class PengaduanController extends Controller
         $balasan = trim($validated['balasan']);
 
         try {
-            Mail::to($pengaduan->email)->send(new PengaduanReplyMail($pengaduan, $balasan));
-                } catch (Throwable $exception) {
+            $this->emailService->sendView(
+                $pengaduan->email,
+                'Balasan Pengaduan '.($pengaduan->kode ?: '#'.$pengaduan->id),
+                'emails.pengaduan-reply',
+                ['pengaduan' => $pengaduan, 'balasan' => $balasan]
+            );
+        } catch (Throwable $exception) {
             Log::error('Gagal mengirim balasan pengaduan melalui email.', [
                 'pengaduan_id' => $pengaduan->id,
                 'email' => $pengaduan->email,

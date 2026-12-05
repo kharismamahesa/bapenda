@@ -26,8 +26,8 @@
                 <div class="col-lg-8">
                     <div class="bg-white border rounded-4 p-4 p-lg-5">
                         <div class="content-body">
-                            @if($halaman->gambar)
-                                <img src="{{ asset('uploads/halaman/'.$halaman->gambar) }}" alt="{{ $halaman->judul }}" class="mb-4">
+                            @if($halaman->gambar_url)
+                                <img src="{{ $halaman->gambar_url }}" alt="{{ $halaman->judul }}" class="mb-4">
                             @endif
 
                             {!! $halaman->isi !!}

@@ -244,7 +244,8 @@ $(document).ready(function () {
             if (result.isConfirmed) {
                 $.ajax({
                     url: "{{ url('admin/kategori-regulasi') }}/" + id,
-                    type: "DELETE",
+                    type: "POST",
+                    data: { _method: "DELETE" },
                     success: function (res) {
                         if (res.status === 'success') {
                             table.ajax.reload(null, false);

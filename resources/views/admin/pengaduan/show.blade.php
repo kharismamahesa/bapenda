@@ -50,7 +50,7 @@
     <div class="table-custom p-4">
         <h5 class="fw-bold mb-3">Kirim Balasan melalui Email</h5>
         <p class="text-muted">Balasan akan dikirim ke {{ $pengaduan->email }}.</p>
-        <form method="POST" action="{{ route('admin.pengaduan.reply', $pengaduan->id) }}">
+        <form id="replyForm" method="POST" action="{{ route('admin.pengaduan.reply', $pengaduan->id) }}">
             @csrf
             <div class="mb-3">
                 <label for="balasan" class="form-label fw-semibold">Balasan</label>
@@ -59,9 +59,37 @@
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
             </div>
-            <button type="submit" class="btn btn-green">
+            <button type="submit" id="btnKirimBalasan" class="btn btn-green">
                 <i class="bi bi-send"></i> Kirim Balasan
             </button>
         </form>
     </div>
 @endsection
+
+@push('scripts')
+    <script>
+        $(function () {
+            var $form = $('#replyForm');
+            if ($form.length === 0) {
+                return;
+            }
+
+            var submitting = false;
+
+            $form.on('submit', function (e) {
+                if (submitting) {
+                    e.preventDefault();
+                    return false;
+                }
+
+                submitting = true;
+
+                $('#btnKirimBalasan')
+                    .prop('disabled', true)
+                    .html('<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span> Mengirim...');
+
+                return true;
+            });
+        });
+    </script>
+@endpush

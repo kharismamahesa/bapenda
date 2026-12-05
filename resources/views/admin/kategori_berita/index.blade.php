@@ -172,7 +172,7 @@ $(document).ready(function () {
                 $('#btn-submit').prop('disabled', false);
                 $('#btn-submit-text').text('Simpan');
 
-                if (res.success) {
+                if (res.status === 'success') {
                     katModal.hide();
                     table.ajax.reload(null, false);
                     Swal.fire({
@@ -216,7 +216,7 @@ $(document).ready(function () {
             url: "{{ url('admin/kategori-berita') }}/" + id,
             type: "GET",
             success: function (res) {
-                if (res.success) {
+                if (res.status === 'success') {
                     $('#kategori-id').val(res.data.id_berita_kategori);
                     $('#berita_kategori').val(res.data.berita_kategori);
                     $('#modalKategoriTitle').text('Edit Kategori Berita');
@@ -253,9 +253,10 @@ $(document).ready(function () {
             if (result.isConfirmed) {
                 $.ajax({
                     url: "{{ url('admin/kategori-berita') }}/" + id,
-                    type: "DELETE",
+                    type: "POST",
+                    data: { _method: "DELETE" },
                     success: function (res) {
-                        if (res.success) {
+                        if (res.status === 'success') {
                             table.ajax.reload(null, false);
                             Swal.fire({
                                 icon: 'success',

@@ -111,7 +111,7 @@ class BeritaController extends Controller
                 'id_berita' => $item->id_berita,
                 'judul' => '
                     <div class="d-flex align-items-center gap-3">
-                        <img src="'.$item->thumbnail_url.'" alt="'.e($item->judul).'" class="rounded-2 border flex-shrink-0" style="width: 44px; height: 44px; object-fit: cover;" onerror="this.src=\'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=100&h=100&fit=crop\'">
+                        <img src="'.$item->gambar_url.'" alt="'.e($item->judul).'" class="rounded-2 border flex-shrink-0" style="width: 44px; height: 44px; object-fit: cover;" onerror="this.onerror=null;this.src=\''.asset('images/no-image.svg').'\'">
                         <div class="min-w-0">
                             <div class="fw-semibold text-dark text-truncate" style="max-width: 320px;" title="'.e($item->judul).'">'.e($item->judul).'</div>
                             <small class="text-muted d-block text-truncate" style="font-size: 0.75rem;">/'.e($item->url).'</small>
@@ -185,23 +185,18 @@ class BeritaController extends Controller
 
         // Upload gambar jika ada
         $gambarName = null;
-        $thumbnailName = null;
         if ($request->hasFile('gambar')) {
             $file = $request->file('gambar');
-            $extension = $file->getClientOriginalExtension();
+            $extension = strtolower($file->extension());
             $hash = md5(time().'_'.rand(1000, 9999));
             $gambarName = $hash.'.'.$extension;
-            $thumbnailName = 'thumb_'.$hash.'.'.$extension;
 
             $destination = public_path('uploads/berita');
             if (! File::exists($destination)) {
                 File::makeDirectory($destination, 0755, true);
             }
 
-            // Simpan gambar asli & thumbnail
             $file->move($destination, $gambarName);
-            // Copy untuk thumbnail
-            File::copy($destination.'/'.$gambarName, $destination.'/'.$thumbnailName);
         }
 
         $slug = Str::lower(Str::slug($request->judul));
@@ -218,7 +213,6 @@ class BeritaController extends Controller
             'user_id' => auth()->id(),
             'judul' => $request->judul,
             'isi' => $request->isi,
-            'thumbnail' => $thumbnailName,
             'gambar' => $gambarName,
             'tanggal_berita' => $request->filled('tanggal_berita')
                 ? date('Y-m-d H:i:s', strtotime($request->tanggal_berita))
@@ -265,7 +259,6 @@ class BeritaController extends Controller
                 'tanggal_berita_raw' => $berita->tanggal_berita ? date('Y-m-d\TH:i', strtotime($berita->tanggal_berita)) : '',
                 'counter' => $berita->counter ?? 0,
                 'gambar_url' => $berita->gambar_url,
-                'thumbnail_url' => $berita->thumbnail_url,
             ],
         ]);
     }
@@ -317,7 +310,6 @@ class BeritaController extends Controller
         }
 
         $gambarName = $berita->gambar;
-        $thumbnailName = $berita->thumbnail;
 
         // Upload gambar baru jika disediakan
         if ($request->hasFile('gambar')) {
@@ -330,18 +322,13 @@ class BeritaController extends Controller
             if ($berita->gambar && File::exists($destination.'/'.$berita->gambar)) {
                 File::delete($destination.'/'.$berita->gambar);
             }
-            if ($berita->thumbnail && File::exists($destination.'/'.$berita->thumbnail)) {
-                File::delete($destination.'/'.$berita->thumbnail);
-            }
 
             $file = $request->file('gambar');
-            $extension = $file->getClientOriginalExtension();
+            $extension = strtolower($file->extension());
             $hash = md5(time().'_'.rand(1000, 9999));
             $gambarName = $hash.'.'.$extension;
-            $thumbnailName = 'thumb_'.$hash.'.'.$extension;
 
             $file->move($destination, $gambarName);
-            File::copy($destination.'/'.$gambarName, $destination.'/'.$thumbnailName);
         }
 
         // Generate slug baru jika judul berubah
@@ -361,7 +348,6 @@ class BeritaController extends Controller
             'id_berita_kategori' => $request->id_berita_kategori,
             'judul' => $request->judul,
             'isi' => $request->isi,
-            'thumbnail' => $thumbnailName,
             'gambar' => $gambarName,
             'url' => $slug,
             'status' => (int) $request->status,
@@ -391,15 +377,21 @@ class BeritaController extends Controller
             ], 404);
         }
 
-        $destination = public_path('uploads/berita');
-        if ($berita->gambar && File::exists($destination.'/'.$berita->gambar)) {
-            File::delete($destination.'/'.$berita->gambar);
-        }
-        if ($berita->thumbnail && File::exists($destination.'/'.$berita->thumbnail)) {
-            File::delete($destination.'/'.$berita->thumbnail);
-        }
+        try {
+            $destination = public_path('uploads/berita');
+            if ($berita->gambar && File::exists($destination.'/'.$berita->gambar)) {
+                File::delete($destination.'/'.$berita->gambar);
+            }
 
-        $berita->delete();
+            $berita->delete();
+        } catch (\Throwable $e) {
+            report($e);
+
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Gagal menghapus berita: '.$e->getMessage(),
+            ], 500);
+        }
 
         return response()->json([
             'status' => 'success',

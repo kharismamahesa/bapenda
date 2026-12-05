@@ -26,7 +26,7 @@
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
                 @if ($slider->exists)
-                    <img src="{{ asset('uploads/slider/'.$slider->gambar) }}" alt="Gambar slider saat ini"
+                    <img src="{{ $slider->gambar_url }}" alt="Gambar slider saat ini"
                         class="rounded mt-3" style="max-width: 360px; max-height: 200px; object-fit: cover;">
                 @endif
             </div>
