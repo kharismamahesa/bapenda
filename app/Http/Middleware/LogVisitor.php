@@ -7,6 +7,7 @@ use Carbon\Carbon;
 use Closure;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
@@ -66,9 +67,17 @@ class LogVisitor
 
     private function locationFor(string $ipAddress): array
     {
+        $default = [
+            'city' => null,
+            'region' => null,
+            'country' => null,
+            'latitude' => null,
+            'longitude' => null,
+        ];
+
         if (filter_var($ipAddress, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
             return [
-                'city' => 'Lokal',
+                'city' => 'Localhost',
                 'region' => 'Lokal',
                 'country' => 'Lokal',
                 'latitude' => null,
@@ -76,13 +85,28 @@ class LogVisitor
             ];
         }
 
-        return [
-            'city' => null,
-            'region' => null,
-            'country' => null,
-            'latitude' => null,
-            'longitude' => null,
-        ];
+        try {
+            $response = Http::timeout(3)->get("http://ip-api.com/json/{$ipAddress}", [
+                'fields' => 'status,city,regionName,country,lat,lon',
+            ]);
+
+            if ($response->successful() && $response->json('status') === 'success') {
+                return [
+                    'city' => $response->json('city'),
+                    'region' => $response->json('regionName'),
+                    'country' => $response->json('country'),
+                    'latitude' => $response->json('lat'),
+                    'longitude' => $response->json('lon'),
+                ];
+            }
+        } catch (Throwable $exception) {
+            Log::warning('Gagal mendeteksi lokasi visitor.', [
+                'ip' => $ipAddress,
+                'exception' => $exception->getMessage(),
+            ]);
+        }
+
+        return $default;
     }
 
     private function parseBrowser(?string $userAgent): string

@@ -1,7 +1,8 @@
 @extends('layouts.public')
 
-@section('title', 'Data Realtime 6 Mata Pajak')
+@section('title', 'Data Realtime 6 Mata Pajak Daerah Riau')
 @section('meta_description', 'Pantau data realtime target dan realisasi 6 mata pajak daerah Provinsi Riau: PKB, BBNKB, PBBKB, Pajak Rokok, Pajak Air Permukaan, dan Pajak Alat Berat.')
+@section('canonical', route('mata-pajak.index'))
 
 @section('content')
 

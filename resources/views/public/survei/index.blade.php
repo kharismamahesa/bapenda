@@ -1,7 +1,8 @@
 @extends('layouts.public')
 
-@section('title', 'Survei Kepuasan Masyarakat')
-@section('meta_description', 'Survei Kepuasan Masyarakat dan Survei Anti Korupsi Bapenda Provinsi Riau.')
+@section('title', 'Survei Kepuasan Masyarakat Bapenda Riau')
+@section('meta_description', 'Isi Survei Kepuasan Masyarakat (SKM) dan Survei Anti Korupsi (SAK) untuk membantu peningkatan layanan Bapenda Provinsi Riau.')
+@section('canonical', route('survei.index'))
 
 @section('content')
     @php

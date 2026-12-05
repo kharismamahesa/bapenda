@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\VideoController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PublicController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SurveiApiController;
 use Illuminate\Support\Facades\Route;
 
@@ -40,6 +41,7 @@ Route::get('/informasi-pajak-kendaraan', [PublicController::class, 'pajakKendara
 Route::get('/api/informasi-pajak-kendaraan', [PublicController::class, 'pajakKendaraanApi'])->middleware('throttle:10,1')->name('pajak-kendaraan.api');
 Route::get('/realisasi-mata-pajak', [PublicController::class, 'mataPajak'])->name('mata-pajak.index');
 Route::get('/api/realisasi-mata-pajak', [PublicController::class, 'mataPajakApi'])->middleware('throttle:20,1')->name('mata-pajak.api');
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 
 // Auth Routes
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');

@@ -1,7 +1,8 @@
 @extends('layouts.public')
 
-@section('title', 'Berita')
-@section('meta_description', 'Informasi terbaru seputar kegiatan dan kebijakan Badan Pendapatan Daerah Provinsi Riau.')
+@section('title', 'Berita Bapenda Riau')
+@section('meta_description', 'Berita dan informasi terbaru seputar kegiatan, layanan, dan kebijakan Badan Pendapatan Daerah Provinsi Riau.')
+@section('canonical', route('berita.index'))
 
 @section('content')
 

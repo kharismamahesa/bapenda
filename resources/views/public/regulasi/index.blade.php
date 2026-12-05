@@ -1,7 +1,8 @@
 @extends('layouts.public')
 
-@section('title', 'Regulasi')
-@section('meta_description', 'Kumpulan dokumen peraturan dan kebijakan Badan Pendapatan Daerah Provinsi Riau.')
+@section('title', 'Regulasi dan Kebijakan Pajak Daerah Riau')
+@section('meta_description', 'Kumpulan regulasi, peraturan, dan kebijakan resmi Badan Pendapatan Daerah Provinsi Riau terkait pajak daerah.')
+@section('canonical', route('regulasi.index'))
 
 @section('content')
 

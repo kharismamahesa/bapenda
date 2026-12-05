@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Pengaduan;
+use App\Mail\PengaduanReplyMail;
 use App\Models\PengaduanBalas;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -151,17 +152,8 @@ class PengaduanController extends Controller
         $balasan = trim($validated['balasan']);
 
         try {
-            Mail::raw(
-                "Yth. {$pengaduan->nama},\n\n"
-                ."Berikut balasan atas pengaduan Anda dengan kode {$pengaduan->kode}:\n\n"
-                ."{$balasan}\n\n"
-                ."Hormat kami,\nBadan Pendapatan Daerah Provinsi Riau",
-                function ($message) use ($pengaduan) {
-                    $message->to($pengaduan->email)
-                        ->subject('Balasan Pengaduan '.$pengaduan->kode);
-                }
-            );
-        } catch (Throwable $exception) {
+            Mail::to($pengaduan->email)->send(new PengaduanReplyMail($pengaduan, $balasan));
+                } catch (Throwable $exception) {
             Log::error('Gagal mengirim balasan pengaduan melalui email.', [
                 'pengaduan_id' => $pengaduan->id,
                 'email' => $pengaduan->email,

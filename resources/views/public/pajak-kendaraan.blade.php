@@ -1,7 +1,29 @@
 @extends('layouts.public')
 
-@section('title', 'Informasi Pajak Kendaraan Bermotor')
-@section('meta_description', 'Cek informasi pajak kendaraan bermotor Provinsi Riau secara cepat dan mudah.')
+@section('title', 'Cek Informasi Pajak Kendaraan Bermotor Riau')
+@section('meta_description', 'Cek informasi pajak kendaraan bermotor Provinsi Riau secara online. Lihat PKB, BBNKB, SWDKLLJ, denda, dan jatuh tempo pajak kendaraan melalui layanan resmi Bapenda Riau.')
+@section('canonical', route('pajak-kendaraan.index'))
+
+@push('structured-data')
+    <script type="application/ld+json">
+    {!! json_encode([
+        '@context' => 'https://schema.org',
+        '@type' => 'WebPage',
+        'name' => 'Cek Informasi Pajak Kendaraan Bermotor Riau',
+        'url' => route('pajak-kendaraan.index'),
+        'description' => 'Layanan resmi Bapenda Riau untuk mengecek informasi pajak kendaraan bermotor.',
+        'inLanguage' => 'id-ID',
+        'isPartOf' => ['@type' => 'WebSite', 'url' => url('/')],
+        'about' => [
+            '@type' => 'GovernmentService',
+            'name' => 'Cek Pajak Kendaraan Bermotor Riau',
+            'serviceType' => 'Informasi PKB dan pajak kendaraan',
+            'provider' => ['@type' => 'GovernmentOrganization', 'name' => 'Badan Pendapatan Daerah Provinsi Riau'],
+            'areaServed' => 'Provinsi Riau',
+        ],
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
+    </script>
+@endpush
 
 @section('content')
 

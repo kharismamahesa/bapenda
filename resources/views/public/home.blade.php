@@ -1,6 +1,33 @@
 @extends('layouts.public')
 
-@section('title', 'Beranda')
+@section('title', 'Website Resmi Bapenda Provinsi Riau')
+@section('meta_description', 'Website resmi Badan Pendapatan Daerah (Bapenda) Provinsi Riau. Cek informasi pajak kendaraan bermotor Riau, realisasi mata pajak daerah, layanan, berita, dan pengaduan masyarakat.')
+@section('canonical', url('/'))
+@section('og_image', asset('images/Bapenda-Riau-Building2.png'))
+
+@push('structured-data')
+    <script type="application/ld+json">
+    {!! json_encode([
+        '@context' => 'https://schema.org',
+        '@type' => 'WebPage',
+        'name' => 'Website Resmi Bapenda Provinsi Riau',
+        'url' => url('/'),
+        'description' => 'Website resmi Badan Pendapatan Daerah Provinsi Riau untuk informasi pajak kendaraan bermotor dan layanan pajak daerah.',
+        'inLanguage' => 'id-ID',
+        'about' => [
+            '@type' => 'GovernmentService',
+            'name' => 'Informasi Pajak Kendaraan Bermotor Provinsi Riau',
+            'serviceType' => 'Informasi pajak kendaraan bermotor',
+            'provider' => [
+                '@type' => 'GovernmentOrganization',
+                'name' => 'Badan Pendapatan Daerah Provinsi Riau',
+            ],
+            'areaServed' => 'Provinsi Riau',
+            'url' => route('pajak-kendaraan.index'),
+        ],
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
+    </script>
+@endpush
 
 @section('content')
 

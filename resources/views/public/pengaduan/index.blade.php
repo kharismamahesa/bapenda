@@ -1,7 +1,8 @@
 @extends('layouts.public')
 
-@section('title', 'Pengaduan Masyarakat')
-@section('meta_description', 'Formulir pengaduan masyarakat untuk layanan Bapenda Provinsi Riau.')
+@section('title', 'Pengaduan Masyarakat Bapenda Riau')
+@section('meta_description', 'Sampaikan pengaduan, saran, atau laporan terkait layanan Badan Pendapatan Daerah Provinsi Riau melalui formulir resmi.')
+@section('canonical', route('pengaduan.index'))
 
 @section('content')
     <section class="page-hero">

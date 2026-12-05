@@ -1,7 +1,8 @@
 @extends('layouts.public')
 
-@section('title', 'Video')
-@section('meta_description', 'Video informasi dan kegiatan Badan Pendapatan Daerah Provinsi Riau.')
+@section('title', 'Video Bapenda Riau')
+@section('meta_description', 'Kumpulan video informasi, sosialisasi, dan kegiatan Badan Pendapatan Daerah Provinsi Riau.')
+@section('canonical', route('video.index'))
 
 @section('content')
     <section class="page-hero">

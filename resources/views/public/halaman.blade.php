@@ -2,6 +2,8 @@
 
 @section('title', $halaman->judul)
 @section('meta_description', \Illuminate\Support\Str::limit(strip_tags($halaman->isi ?? ''), 150))
+@section('canonical', url()->current())
+@section('og_type', 'article')
 
 @section('content')
 

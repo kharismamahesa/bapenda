@@ -2,6 +2,30 @@
 
 @section('title', $berita->judul)
 @section('meta_description', \Illuminate\Support\Str::limit(strip_tags($berita->isi), 150))
+@section('canonical', route('berita.show', $berita->url ?: $berita->id_berita))
+@section('og_type', 'article')
+@section('og_image', $berita->gambar_url)
+
+@push('structured-data')
+    <script type="application/ld+json">
+    {!! json_encode([
+        '@context' => 'https://schema.org',
+        '@type' => 'NewsArticle',
+        'headline' => $berita->judul,
+        'image' => [$berita->gambar_url],
+        'datePublished' => optional(\Carbon\Carbon::parse($berita->tanggal_berita))->toIso8601String(),
+        'dateModified' => optional(\Carbon\Carbon::parse($berita->tanggal_berita))->toIso8601String(),
+        'author' => ['@type' => 'Organization', 'name' => 'Bapenda Provinsi Riau'],
+        'publisher' => [
+            '@type' => 'Organization',
+            'name' => 'Bapenda Provinsi Riau',
+            'logo' => ['@type' => 'ImageObject', 'url' => asset('images/logo.png')],
+        ],
+        'mainEntityOfPage' => route('berita.show', $berita->url ?: $berita->id_berita),
+        'description' => \Illuminate\Support\Str::limit(strip_tags($berita->isi), 150),
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
+    </script>
+@endpush
 
 @section('content')
 
