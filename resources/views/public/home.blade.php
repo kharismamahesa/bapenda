@@ -193,14 +193,17 @@
                             <i class="bi bi-calendar-check"></i>
                         </div>
 
+                        <div class="service-badge">Segera Hadir</div>
+
                         <h5>Antrian Online</h5>
 
                         <p>
                             Kemudahan mendapatkan layanan Samsat melalui
-                            sistem pendaftaran antrian online.
+                            sistem pendaftaran antrian online yang akan
+                            segera tersedia di aplikasi mobile Bapenda Riau.
                         </p>
 
-                        <a href="#" class="service-link">
+                        <a href="#antrian-online" class="service-link" data-bs-toggle="modal" data-bs-target="#modal-antrian-online">
                             Selengkapnya <i class="bi bi-arrow-right"></i>
                         </a>
                     </div>
@@ -523,5 +526,23 @@
 
         </div>
     </section>
+
+    <!-- Modal Antrian Online -->
+    <div class="modal fade" id="modal-antrian-online" tabindex="-1" aria-labelledby="modalAntrianOnlineLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content antrian-modal">
+                <div class="modal-body text-center p-4 p-md-5">
+                    <div class="antrian-modal-icon mb-3">
+                        <i class="bi bi-phone"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2" id="modalAntrianOnlineLabel">Antrian Online Segera Hadir</h5>
+                    <p class="text-muted mb-4 antrian-modal-text">
+                        Layanan Antrian Online akan tersedia segera di aplikasi mobile Bapenda Riau. Nantikan informasi selanjutnya.
+                    </p>
+                    <button type="button" class="btn btn-success px-4 antrian-modal-btn" data-bs-dismiss="modal">Mengerti</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
 @endsection
