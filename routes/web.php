@@ -88,10 +88,6 @@ Route::middleware(['auth', 'role:admin,superadmin'])->prefix('admin')->name('adm
     Route::get('/berita/data', [BeritaController::class, 'data'])->name('berita.data');
     Route::resource('/berita', BeritaController::class)->except(['create', 'edit']);
 
-    // CRUD User
-    Route::get('/users/data', [UserController::class, 'data'])->name('users.data');
-    Route::resource('/users', UserController::class)->except(['create', 'edit']);
-
     // CRUD Halaman Konten
     Route::get('/halaman-konten/data', [HalamanKontenController::class, 'data'])->name('halaman-konten.data');
     Route::resource('/halaman-konten', HalamanKontenController::class)->except(['create', 'edit']);
@@ -114,6 +110,10 @@ Route::middleware(['auth', 'role:admin,superadmin'])->prefix('admin')->name('adm
 });
 
 Route::middleware(['auth', 'role:superadmin'])->prefix('admin')->name('admin.')->group(function () {
+    // CRUD User (khusus superadmin)
+    Route::get('/users/data', [UserController::class, 'data'])->name('users.data');
+    Route::resource('/users', UserController::class)->except(['create', 'edit']);
+
     Route::get('/survei/review', [SurveiController::class, 'review'])->name('survei.review');
     Route::post('/survei/review/{id}/restore', [SurveiController::class, 'restore'])->name('survei.review.restore');
     Route::delete('/survei/review/{id}', [SurveiController::class, 'destroyFlagged'])->name('survei.review.destroy');

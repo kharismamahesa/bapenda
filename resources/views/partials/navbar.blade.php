@@ -141,14 +141,16 @@
                 </ul>
             </li>
 
-            <li class="sidebar-section-title">Pengaturan Sistem</li>
-            <li class="nav-item">
-                <a href="{{ route('admin.users.index') }}"
-                    class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
-                    <i class="bi bi-people"></i>
-                    <span>Kelola User</span>
-                </a>
-            </li>
+            @if (auth()->user()->isSuperAdmin())
+                <li class="sidebar-section-title">Pengaturan Sistem</li>
+                <li class="nav-item">
+                    <a href="{{ route('admin.users.index') }}"
+                        class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
+                        <i class="bi bi-people"></i>
+                        <span>Kelola User</span>
+                    </a>
+                </li>
+            @endif
             <li class="nav-item mt-2" style="margin: 4px 14px;">
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf

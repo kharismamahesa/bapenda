@@ -256,7 +256,13 @@ $(document).ready(function () {
         const id = $('#user-id').val();
         const isEdit = id !== '';
         const url = isEdit ? "{{ url('admin/users') }}/" + id : "{{ route('admin.users.store') }}";
-        const method = isEdit ? "PUT" : "POST";
+
+        // Server production memblokir method PUT asli (403 dari Apache),
+        // jadi gunakan POST + method spoofing Laravel (_method=PUT).
+        let payload = $(this).serialize();
+        if (isEdit) {
+            payload += '&_method=PUT';
+        }
 
         $('.invalid-feedback').text('');
         $('input, select').removeClass('is-invalid');
@@ -268,8 +274,8 @@ $(document).ready(function () {
 
         $.ajax({
             url: url,
-            type: method,
-            data: $(this).serialize(),
+            type: 'POST',
+            data: payload,
             success: function (res) {
                 btnSubmit.prop('disabled', false);
                 btnText.text(isEdit ? 'Simpan Perubahan' : 'Simpan Pengguna');
@@ -291,17 +297,36 @@ $(document).ready(function () {
                 btnSubmit.prop('disabled', false);
                 btnText.text(isEdit ? 'Simpan Perubahan' : 'Simpan Pengguna');
 
+                // Tampilkan detail error asli ke console untuk debugging.
+                console.error('[Simpan User] Gagal menyimpan data', {
+                    url: url,
+                    method: isEdit ? 'PUT (via POST spoofing)' : 'POST',
+                    status: xhr.status,
+                    statusText: xhr.statusText,
+                    responseJSON: xhr.responseJSON,
+                    responseText: xhr.responseText
+                });
+
                 if (xhr.status === 422) {
                     const errors = xhr.responseJSON.errors;
+                    console.warn('[Simpan User] Validasi gagal', errors);
                     $.each(errors, function (field, messages) {
                         $('#' + field).addClass('is-invalid');
                         $('#err-' + field).text(messages[0]);
                     });
                 } else {
+                    const detail = xhr.responseJSON?.message
+                        || (xhr.responseText ? xhr.responseText.substring(0, 300) : '')
+                        || 'Tidak ada detail respons.';
+
                     Swal.fire({
                         icon: 'error',
-                        title: 'Gagal',
-                        text: xhr.responseJSON?.message || 'Terjadi kesalahan sistem saat menyimpan data.',
+                        title: 'Gagal (' + xhr.status + ' ' + (xhr.statusText || '') + ')',
+                        html: '<div class="text-start small">' +
+                              '<div class="mb-1"><strong>Status:</strong> ' + xhr.status + ' ' + (xhr.statusText || '') + '</div>' +
+                              '<div class="mb-1"><strong>Pesan:</strong> ' + $('<div>').text(detail).html() + '</div>' +
+                              '<div class="text-muted mt-2">Detail lengkap ada di Console (F12).</div>' +
+                              '</div>',
                         confirmButtonColor: '#16a34a'
                     });
                 }

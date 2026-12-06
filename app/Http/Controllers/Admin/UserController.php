@@ -7,11 +7,16 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 
 class UserController extends Controller
 {
+    public function __construct()
+    {
+        // Hanya superadmin yang boleh mengelola data user.
+        $this->middleware('role:superadmin');
+    }
+
     /**
      * Tampilkan halaman utama manajemen user.
      */
@@ -179,7 +184,9 @@ class UserController extends Controller
             'username' => $request->input('username'),
             'role' => $request->input('role'),
             'id_uptup' => $request->input('role') === 'uptup' ? $request->input('id_uptup') : null,
-            'password' => Hash::make($request->input('password')),
+            // Model User sudah memiliki cast 'password' => 'hashed',
+            // jadi cukup kirim plain text agar di-hash tepat satu kali.
+            'password' => $request->input('password'),
         ]);
 
         return response()->json([
@@ -246,7 +253,8 @@ class UserController extends Controller
         $user->id_uptup = $request->input('role') === 'uptup' ? $request->input('id_uptup') : null;
 
         if ($request->filled('password')) {
-            $user->password = Hash::make($request->input('password'));
+            // Cast 'hashed' pada model akan meng-hash plain text ini tepat satu kali.
+            $user->password = $request->input('password');
         }
 
         $user->save();

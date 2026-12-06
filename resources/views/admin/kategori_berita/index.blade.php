@@ -159,15 +159,21 @@ $(document).ready(function () {
         const url = isEdit
             ? "{{ url('admin/kategori-berita') }}/" + id
             : "{{ route('admin.kategori-berita.store') }}";
-        const method = isEdit ? "PUT" : "POST";
+
+        // Server production memblokir method PUT asli (403 dari Apache),
+        // jadi gunakan POST + method spoofing Laravel (_method=PUT).
+        let payload = $(this).serialize();
+        if (isEdit) {
+            payload += '&_method=PUT';
+        }
 
         $('#btn-submit').prop('disabled', true);
         $('#btn-submit-text').text('Menyimpan...');
 
         $.ajax({
             url: url,
-            type: method,
-            data: $(this).serialize(),
+            type: 'POST',
+            data: payload,
             success: function (res) {
                 $('#btn-submit').prop('disabled', false);
                 $('#btn-submit-text').text('Simpan');
