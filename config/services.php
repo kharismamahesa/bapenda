@@ -39,4 +39,8 @@ return [
         'mata_pajak_key' => env('BAPENDA_MATA_PAJAK_KEY'),
     ],
 
+    'samsat' => [
+        'api_key' => env('SAMSAT_API_KEY'),
+    ],
+
 ];
