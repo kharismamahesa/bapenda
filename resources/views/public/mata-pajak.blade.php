@@ -25,10 +25,10 @@
             <!-- Toolbar Kontrol Tahun & Refresh -->
             <div class="mata-pajak-toolbar mb-4">
                 <div class="mata-pajak-toolbar-info">
-                    <div class="mata-pajak-live-badge">
+                    {{-- <div class="mata-pajak-live-badge">
                         <span class="live-dot" aria-hidden="true"></span>
                         <span>REALTIME API</span>
-                    </div>
+                    </div> --}}
                     <div>
                         <h2 class="mata-pajak-heading mb-1">Realisasi Penerimaan Pajak Daerah</h2>
                         <p class="text-muted small mb-0">

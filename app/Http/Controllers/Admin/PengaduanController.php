@@ -20,11 +20,17 @@ class PengaduanController extends Controller
     public function index()
     {
         $user = auth()->user();
-        $officeName = $user->role === 'uptup'
-            ? DB::table('wilayah_samsat')->where('KodeWilayah', $user->id_uptup)->value('NamaUPTUP')
+        $officeRow = $user->role === 'uptup'
+            ? DB::table('wilayah_samsat')
+                ->select('Status', 'NamaUPTUP')
+                ->where('KodeWilayah', $user->id_uptup)
+                ->first()
+            : null;
+        $officeName = $officeRow
+            ? $this->formatKantorLabel($officeRow->Status, $officeRow->NamaUPTUP)
             : null;
         $scopeLabel = $user->role === 'uptup'
-            ? 'UPT '.($officeName ?: 'ID '.$user->id_uptup)
+            ? ($officeName !== '' && $officeName !== null ? $officeName : 'UPT ID '.$user->id_uptup)
             : 'Semua kantor pelayanan, termasuk Bapenda Provinsi Riau';
 
         return view('admin.pengaduan.index', [
@@ -51,6 +57,7 @@ class PengaduanController extends Controller
                 'pengaduan.id_uptup',
                 'pengaduan.created_datetime',
                 'pengaduan.status',
+                'wilayah_samsat.Status as status_uptup',
                 'wilayah_samsat.NamaUPTUP as nama_uptup',
             ])
             ->withCount('balasan');
@@ -63,6 +70,7 @@ class PengaduanController extends Controller
                     ->orWhere('pengaduan.email', 'like', "%{$search}%")
                     ->orWhere('pengaduan.no_hp', 'like', "%{$search}%")
                     ->orWhere('pengaduan.aduan', 'like', "%{$search}%")
+                    ->orWhere('wilayah_samsat.Status', 'like', "%{$search}%")
                     ->orWhere('wilayah_samsat.NamaUPTUP', 'like', "%{$search}%");
             });
         }
@@ -85,7 +93,7 @@ class PengaduanController extends Controller
         $data = $items->map(function (Pengaduan $item, int $index) use ($start, $canDelete) {
             $office = (int) $item->id_uptup === Pengaduan::BAPENDA_ID
                 ? 'BAPENDA PROVINSI RIAU'
-                : ($item->nama_uptup ?: 'Kantor pelayanan');
+                : ($this->formatKantorLabel($item->status_uptup, $item->nama_uptup) ?: 'Kantor pelayanan');
             $status = $item->balasan_count > 0
                 ? '<span class="badge bg-success-subtle text-success-emphasis border border-success-subtle">Dibalas</span>'
                 : '<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">'.e([0 => 'Menunggu', 1 => 'Aktif', 2 => 'Publish', 3 => 'Ditangguhkan', 4 => 'Publis'][$item->status] ?? 'Status '.$item->status).'</span>';
@@ -130,11 +138,17 @@ class PengaduanController extends Controller
             ->with('balasan.user')
             ->findOrFail($id);
 
-        $kantorTujuan = (int) $pengaduan->id_uptup === Pengaduan::BAPENDA_ID
-            ? 'BAPENDA PROVINSI RIAU'
-            : DB::table('wilayah_samsat')
+        if ((int) $pengaduan->id_uptup === Pengaduan::BAPENDA_ID) {
+            $kantorTujuan = 'BAPENDA PROVINSI RIAU';
+        } else {
+            $officeRow = DB::table('wilayah_samsat')
+                ->select('Status', 'NamaUPTUP')
                 ->where('KodeWilayah', $pengaduan->id_uptup)
-                ->value('NamaUPTUP');
+                ->first();
+            $kantorTujuan = $officeRow
+                ? $this->formatKantorLabel($officeRow->Status, $officeRow->NamaUPTUP)
+                : '';
+        }
 
         if (! $kantorTujuan) {
             $kantorTujuan = 'Kantor pelayanan tidak ditemukan (ID: '.$pengaduan->id_uptup.')';
@@ -218,5 +232,17 @@ class PengaduanController extends Controller
         }
 
         return $query;
+    }
+
+    private function formatKantorLabel(?string $status, ?string $namaUptup): string
+    {
+        $status = trim((string) $status);
+        $nama = trim((string) $namaUptup);
+
+        if ($nama === '') {
+            return '';
+        }
+
+        return $status !== '' ? $status.' '.$nama : $nama;
     }
 }

@@ -34,6 +34,14 @@
                     <span>Pengaduan</span>
                 </a>
             </li>
+            <li class="sidebar-section-title">SAMSAT</li>
+            <li class="nav-item">
+                <a href="{{ route('admin.samsat-berita.index') }}"
+                    class="nav-link {{ request()->routeIs('admin.samsat-berita.*') ? 'active' : '' }}">
+                    <i class="bi bi-newspaper"></i>
+                    <span>Berita Samsat</span>
+                </a>
+            </li>
             <li class="nav-item mt-2" style="margin: 4px 14px;">
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf
@@ -142,6 +150,63 @@
             </li>
 
             @if (auth()->user()->isSuperAdmin())
+                <li class="sidebar-section-title">SAMSAT</li>
+                <li class="nav-item">
+                    <a href="{{ route('admin.samsat-berita.index') }}"
+                        class="nav-link {{ request()->routeIs('admin.samsat-berita.*') ? 'active' : '' }}">
+                        <i class="bi bi-newspaper"></i>
+                        <span>Berita Samsat</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    @php($samsatFaqActive = request()->routeIs('admin.samsat-faq.*', 'admin.samsat-faq-kategori.*'))
+                    <a href="#adminSamsatFaqMenu" data-bs-toggle="collapse" role="button"
+                        aria-expanded="{{ $samsatFaqActive ? 'true' : 'false' }}" aria-controls="adminSamsatFaqMenu"
+                        class="nav-link {{ $samsatFaqActive ? 'active' : '' }}">
+                        <i class="bi bi-question-circle"></i>
+                        <span>FAQ Samsat</span>
+                        <i class="bi bi-chevron-down ms-auto" style="font-size: .8rem; margin-right: 0;"></i>
+                    </a>
+                    <ul id="adminSamsatFaqMenu" class="nav flex-column collapse {{ $samsatFaqActive ? 'show' : '' }}">
+                        <li class="nav-item">
+                            <a href="{{ route('admin.samsat-faq.index') }}"
+                                class="nav-link ps-5 {{ request()->routeIs('admin.samsat-faq.*') ? 'active' : '' }}">
+                                <span>Daftar FAQ</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ route('admin.samsat-faq-kategori.index') }}"
+                                class="nav-link ps-5 {{ request()->routeIs('admin.samsat-faq-kategori.*') ? 'active' : '' }}">
+                                <span>Kategori FAQ</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+                <li class="nav-item">
+                    @php($samsatLayananActive = request()->routeIs('admin.samsat-layanan.*', 'admin.samsat-layanan-komponen.*'))
+                    <a href="#adminSamsatLayananMenu" data-bs-toggle="collapse" role="button"
+                        aria-expanded="{{ $samsatLayananActive ? 'true' : 'false' }}" aria-controls="adminSamsatLayananMenu"
+                        class="nav-link {{ $samsatLayananActive ? 'active' : '' }}">
+                        <i class="bi bi-grid"></i>
+                        <span>Layanan Samsat</span>
+                        <i class="bi bi-chevron-down ms-auto" style="font-size: .8rem; margin-right: 0;"></i>
+                    </a>
+                    <ul id="adminSamsatLayananMenu" class="nav flex-column collapse {{ $samsatLayananActive ? 'show' : '' }}">
+                        <li class="nav-item">
+                            <a href="{{ route('admin.samsat-layanan.index') }}"
+                                class="nav-link ps-5 {{ request()->routeIs('admin.samsat-layanan.*') ? 'active' : '' }}">
+                                <span>Daftar Layanan</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="{{ route('admin.samsat-layanan-komponen.index') }}"
+                                class="nav-link ps-5 {{ request()->routeIs('admin.samsat-layanan-komponen.*') ? 'active' : '' }}">
+                                <span>Komponen Layanan</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
                 <li class="sidebar-section-title">Pengaturan Sistem</li>
                 <li class="nav-item">
                     <a href="{{ route('admin.users.index') }}"

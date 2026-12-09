@@ -7,6 +7,11 @@ use App\Http\Controllers\Admin\KategoriBeritaController;
 use App\Http\Controllers\Admin\KategoriRegulasiController;
 use App\Http\Controllers\Admin\PengaduanController;
 use App\Http\Controllers\Admin\RegulasiController;
+use App\Http\Controllers\Admin\SamsatBeritaController;
+use App\Http\Controllers\Admin\SamsatFaqController;
+use App\Http\Controllers\Admin\SamsatFaqKategoriController;
+use App\Http\Controllers\Admin\SamsatLayananController;
+use App\Http\Controllers\Admin\SamsatLayananKomponenController;
 use App\Http\Controllers\Admin\SliderController;
 use App\Http\Controllers\Admin\SurveiController;
 use App\Http\Controllers\Admin\UserController;
@@ -117,4 +122,31 @@ Route::middleware(['auth', 'role:superadmin'])->prefix('admin')->name('admin.')-
     Route::get('/survei/review', [SurveiController::class, 'review'])->name('survei.review');
     Route::post('/survei/review/{id}/restore', [SurveiController::class, 'restore'])->name('survei.review.restore');
     Route::delete('/survei/review/{id}', [SurveiController::class, 'destroyFlagged'])->name('survei.review.destroy');
+
+    // CRUD FAQ & Kategori FAQ Samsat (khusus superadmin)
+    Route::get('/samsat-faq-kategori/data', [SamsatFaqKategoriController::class, 'data'])->name('samsat-faq-kategori.data');
+    Route::resource('/samsat-faq-kategori', SamsatFaqKategoriController::class)->except(['create', 'edit']);
+
+    Route::get('/samsat-faq/data', [SamsatFaqController::class, 'data'])->name('samsat-faq.data');
+    Route::resource('/samsat-faq', SamsatFaqController::class)->except(['create', 'edit']);
+
+    // CRUD Layanan & Layanan Komponen Samsat (khusus superadmin)
+    Route::get('/samsat-layanan/data', [SamsatLayananController::class, 'data'])->name('samsat-layanan.data');
+    Route::resource('/samsat-layanan', SamsatLayananController::class)->except(['create', 'edit']);
+
+    Route::get('/samsat-layanan-komponen/data', [SamsatLayananKomponenController::class, 'data'])->name('samsat-layanan-komponen.data');
+    Route::resource('/samsat-layanan-komponen', SamsatLayananKomponenController::class)->except(['create', 'edit']);
+});
+
+// Berita Samsat UPT: superadmin hanya lihat & hapus; uptup CRUD sesuai kantor_id; admin tidak ada akses
+Route::middleware(['auth', 'role:superadmin,uptup'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/samsat-berita', [SamsatBeritaController::class, 'index'])->name('samsat-berita.index');
+    Route::get('/samsat-berita/data', [SamsatBeritaController::class, 'data'])->name('samsat-berita.data');
+    Route::get('/samsat-berita/{id}', [SamsatBeritaController::class, 'show'])->whereNumber('id')->name('samsat-berita.show');
+    Route::delete('/samsat-berita/{id}', [SamsatBeritaController::class, 'destroy'])->whereNumber('id')->name('samsat-berita.destroy');
+});
+
+Route::middleware(['auth', 'role:uptup'])->prefix('admin')->name('admin.')->group(function () {
+    Route::post('/samsat-berita', [SamsatBeritaController::class, 'store'])->name('samsat-berita.store');
+    Route::put('/samsat-berita/{id}', [SamsatBeritaController::class, 'update'])->whereNumber('id')->name('samsat-berita.update');
 });
