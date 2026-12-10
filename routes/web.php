@@ -75,15 +75,16 @@ Route::middleware(['auth', 'role:admin,superadmin,uptup'])->prefix('admin')->nam
     Route::get('/pengaduan/stats', [PengaduanController::class, 'stats'])->name('pengaduan.stats');
     Route::get('/pengaduan/{id}', [PengaduanController::class, 'show'])->name('pengaduan.show');
     Route::post('/pengaduan/{id}/balas', [PengaduanController::class, 'reply'])->name('pengaduan.reply');
+
+    Route::get('/survei', [SurveiController::class, 'index'])->name('survei.index');
+    Route::get('/survei/download', [SurveiController::class, 'download'])->name('survei.download');
+    Route::get('/api/survei/dashboard', [SurveiController::class, 'dashboardData'])->name('api.survei.dashboard');
 });
 
 Route::middleware(['auth', 'role:admin,superadmin'])->prefix('admin')->name('admin.')->group(function () {
     Route::delete('/pengaduan/{id}', [PengaduanController::class, 'destroy'])->name('pengaduan.destroy');
-    Route::get('/survei', [SurveiController::class, 'index'])->name('survei.index');
-    Route::get('/survei/download', [SurveiController::class, 'download'])->name('survei.download');
     Route::get('/api/dashboard/summary', [DashboardController::class, 'summary'])->name('api.dashboard.summary');
     Route::get('/api/pengaduan/bulanan', [DashboardController::class, 'monthlyComplaints'])->name('api.pengaduan.monthly');
-    Route::get('/api/survei/dashboard', [SurveiController::class, 'dashboardData'])->name('api.survei.dashboard');
 
     // CRUD Kategori Berita
     Route::get('/kategori-berita/data', [KategoriBeritaController::class, 'data'])->name('kategori-berita.data');

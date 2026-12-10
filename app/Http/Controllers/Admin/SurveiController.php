@@ -20,22 +20,30 @@ class SurveiController extends Controller
     public function index(Request $request)
     {
         $filters = $this->validatedFilters($request);
+        $user = auth()->user();
+        $isUptup = $user->role === 'uptup';
         $startDate = $filters['start_date'] ?? today()->startOfYear()->toDateString();
         $endDate = $filters['end_date'] ?? today()->toDateString();
-        $selectedOffice = $filters['id_uptup'] ?? '';
-        $offices = DB::table('wilayah_samsat')
-            ->where('KodeWilayah', '<>', '10000')
-            ->select('KodeWilayah', 'NamaUPTUP')
-            ->orderBy('NamaUPTUP')
-            ->get();
+        $selectedOffice = $this->scopedOffice($filters);
+        $offices = $isUptup
+            ? DB::table('wilayah_samsat')
+                ->where('KodeWilayah', $user->id_uptup)
+                ->select('KodeWilayah', 'NamaUPTUP')
+                ->get()
+            : DB::table('wilayah_samsat')
+                ->where('KodeWilayah', '<>', '10000')
+                ->select('KodeWilayah', 'NamaUPTUP')
+                ->orderBy('NamaUPTUP')
+                ->get();
 
         return view('admin.survei.index', [
             'startDate' => $startDate,
             'endDate' => $endDate,
             'selectedOffice' => $selectedOffice,
             'offices' => $offices,
+            'isUptup' => $isUptup,
             'dashboardDataUrl' => route('admin.api.survei.dashboard'),
-            'canReviewSpam' => auth()->user()->role === 'superadmin',
+            'canReviewSpam' => $user->role === 'superadmin',
         ]);
     }
 
@@ -44,7 +52,7 @@ class SurveiController extends Controller
         $filters = $this->validatedFilters($request);
         $startDate = $filters['start_date'] ?? today()->startOfYear()->toDateString();
         $endDate = $filters['end_date'] ?? today()->toDateString();
-        $selectedOffice = $filters['id_uptup'] ?? '';
+        $selectedOffice = $this->scopedOffice($filters);
         $endExclusive = Carbon::parse($endDate)->addDay()->toDateString();
 
         $filteredSurvei = fn () => DB::table('survei')
@@ -89,6 +97,7 @@ class SurveiController extends Controller
             ->where('created_date', '>=', $periodStart->toDateString())
             ->where('created_date', '<', $periodEnd->copy()->addDay()->toDateString())
             ->whereNull('spam_flagged_at')
+            ->when(auth()->user()->role === 'uptup' && $selectedOffice !== '', fn ($query) => $query->where('id_uptup', $selectedOffice))
             ->selectRaw('DATE(created_date) AS tanggal, COUNT(*) AS jumlah')
             ->groupByRaw('DATE(created_date)')
             ->orderBy('tanggal')
@@ -168,7 +177,7 @@ class SurveiController extends Controller
         $filters = $this->validatedFilters($request);
         $startDate = $filters['start_date'] ?? today()->startOfYear()->toDateString();
         $endDate = $filters['end_date'] ?? today()->toDateString();
-        $selectedOffice = $filters['id_uptup'] ?? '';
+        $selectedOffice = $this->scopedOffice($filters);
         $isSuperadmin = auth()->user()->role === 'superadmin';
         $query = DB::table('survei')
             ->leftJoin('wilayah_samsat', 'survei.id_uptup', '=', 'wilayah_samsat.KodeWilayah')
@@ -353,6 +362,16 @@ class SurveiController extends Controller
             }
         });
         return $validator->validate();
+    }
+
+    private function scopedOffice(array $filters): string
+    {
+        $user = auth()->user();
+        if ($user->role === 'uptup') {
+            return (string) ($user->id_uptup ?? '');
+        }
+
+        return $filters['id_uptup'] ?? '';
     }
 
     private function safeCsvValue(mixed $value): mixed

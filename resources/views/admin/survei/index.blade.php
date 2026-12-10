@@ -26,15 +26,27 @@
             </div>
             <div class="col-12 col-md-4">
                 <label for="id_uptup" class="form-label fw-semibold">Kantor Pelayanan (UPTUP)</label>
-                <select id="id_uptup" name="id_uptup" class="form-select">
-                    <option value="">Semua kantor</option>
-                    <option value="10000" @selected($selectedOffice === '10000')>BAPENDA PROVINSI RIAU</option>
-                    @foreach ($offices as $office)
-                        <option value="{{ $office->KodeWilayah }}" @selected($selectedOffice === (string) $office->KodeWilayah)>
-                            {{ $office->NamaUPTUP }}
-                        </option>
-                    @endforeach
-                </select>
+                @if ($isUptup ?? false)
+                    <select class="form-select" disabled>
+                        @foreach ($offices as $office)
+                            <option value="{{ $office->KodeWilayah }}" selected>
+                                {{ $office->NamaUPTUP }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <input type="hidden" id="id_uptup" name="id_uptup" value="{{ $selectedOffice }}">
+                    <div class="form-text">Data survei dibatasi untuk kantor Anda.</div>
+                @else
+                    <select id="id_uptup" name="id_uptup" class="form-select">
+                        <option value="">Semua kantor</option>
+                        <option value="10000" @selected($selectedOffice === '10000')>BAPENDA PROVINSI RIAU</option>
+                        @foreach ($offices as $office)
+                            <option value="{{ $office->KodeWilayah }}" @selected($selectedOffice === (string) $office->KodeWilayah)>
+                                {{ $office->NamaUPTUP }}
+                            </option>
+                        @endforeach
+                    </select>
+                @endif
                 @error('id_uptup')
                     <div class="text-danger small mt-1">{{ $message }}</div>
                 @enderror

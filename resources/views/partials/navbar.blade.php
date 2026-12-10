@@ -34,14 +34,23 @@
                     <span>Pengaduan</span>
                 </a>
             </li>
-            <li class="sidebar-section-title">SAMSAT</li>
             <li class="nav-item">
-                <a href="{{ route('admin.samsat-berita.index') }}"
-                    class="nav-link {{ request()->routeIs('admin.samsat-berita.*') ? 'active' : '' }}">
-                    <i class="bi bi-newspaper"></i>
-                    <span>Berita Samsat</span>
+                <a href="{{ route('admin.survei.index') }}"
+                    class="nav-link {{ request()->routeIs('admin.survei.*') ? 'active' : '' }}">
+                    <i class="bi bi-clipboard-data"></i>
+                    <span>Survei</span>
                 </a>
             </li>
+            @if (auth()->user()->hasSamsatWebsiteAccess())
+                <li class="sidebar-section-title">SAMSAT</li>
+                <li class="nav-item">
+                    <a href="{{ route('admin.samsat-berita.index') }}"
+                        class="nav-link {{ request()->routeIs('admin.samsat-berita.*') ? 'active' : '' }}">
+                        <i class="bi bi-newspaper"></i>
+                        <span>Berita Samsat</span>
+                    </a>
+                </li>
+            @endif
             <li class="nav-item mt-2" style="margin: 4px 14px;">
                 <form action="{{ route('logout') }}" method="POST">
                     @csrf

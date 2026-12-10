@@ -41,6 +41,13 @@ return [
 
     'samsat' => [
         'api_key' => env('SAMSAT_API_KEY'),
+        'website_offices' => array_values(array_filter(
+            array_map(
+                static fn (string $id): int => (int) trim($id),
+                explode(',', (string) env('SAMSAT_WEBSITE', ''))
+            ),
+            static fn (int $id): bool => $id > 0
+        )),
     ],
 
 ];

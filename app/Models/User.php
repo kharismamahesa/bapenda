@@ -51,4 +51,22 @@ class User extends Authenticatable
     {
         return $this->role === 'superadmin';
     }
+
+    /**
+     * Check if user may access SAMSAT website management menus (Berita Samsat, etc.).
+     */
+    public function hasSamsatWebsiteAccess(): bool
+    {
+        if ($this->isSuperAdmin()) {
+            return true;
+        }
+
+        if ($this->role !== 'uptup' || ! $this->id_uptup) {
+            return false;
+        }
+
+        $allowedOffices = config('services.samsat.website_offices', []);
+
+        return in_array((int) $this->id_uptup, $allowedOffices, true);
+    }
 }

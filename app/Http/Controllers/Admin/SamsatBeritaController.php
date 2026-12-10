@@ -20,7 +20,7 @@ class SamsatBeritaController extends Controller
         $isSuperAdmin = $user->isSuperAdmin();
         $isUptup = $user->role === 'uptup';
 
-        if (! $isSuperAdmin && ! $isUptup) {
+        if (! $user->hasSamsatWebsiteAccess()) {
             abort(403);
         }
 
@@ -64,7 +64,7 @@ class SamsatBeritaController extends Controller
         $isSuperAdmin = $user->isSuperAdmin();
         $isUptup = $user->role === 'uptup';
 
-        if (! $isSuperAdmin && ! $isUptup) {
+        if (! $user->hasSamsatWebsiteAccess()) {
             abort(403);
         }
 
@@ -183,10 +183,10 @@ class SamsatBeritaController extends Controller
     public function store(Request $request)
     {
         $user = auth()->user();
-        if ($user->role !== 'uptup' || ! $user->id_uptup) {
+        if (! $user->hasSamsatWebsiteAccess() || $user->role !== 'uptup' || ! $user->id_uptup) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Hanya akun UPTUP dengan kantor terdaftar yang dapat menambah berita.',
+                'message' => 'Akun Anda tidak memiliki akses untuk menambah berita Samsat.',
             ], 403);
         }
 
@@ -255,7 +255,7 @@ class SamsatBeritaController extends Controller
     public function show($id)
     {
         $user = auth()->user();
-        if (! $user->isSuperAdmin() && $user->role !== 'uptup') {
+        if (! $user->hasSamsatWebsiteAccess()) {
             abort(403);
         }
 
@@ -297,10 +297,10 @@ class SamsatBeritaController extends Controller
     public function update(Request $request, $id)
     {
         $user = auth()->user();
-        if ($user->role !== 'uptup' || ! $user->id_uptup) {
+        if (! $user->hasSamsatWebsiteAccess() || $user->role !== 'uptup' || ! $user->id_uptup) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Hanya akun UPTUP dengan kantor terdaftar yang dapat mengubah berita.',
+                'message' => 'Akun Anda tidak memiliki akses untuk mengubah berita Samsat.',
             ], 403);
         }
 
@@ -379,7 +379,7 @@ class SamsatBeritaController extends Controller
     public function destroy($id)
     {
         $user = auth()->user();
-        if (! $user->isSuperAdmin() && $user->role !== 'uptup') {
+        if (! $user->hasSamsatWebsiteAccess()) {
             abort(403);
         }
 
