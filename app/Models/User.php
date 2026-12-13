@@ -65,7 +65,10 @@ class User extends Authenticatable
             return false;
         }
 
-        $allowedOffices = config('services.samsat.website_offices', []);
+        $allowedOffices = AppSetting::getIntArray(
+            'SAMSAT_WEBSITE',
+            config('services.samsat.website_offices', [])
+        );
 
         return in_array((int) $this->id_uptup, $allowedOffices, true);
     }

@@ -50,6 +50,13 @@
                         <span>Berita Samsat</span>
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a href="{{ route('admin.samsat-profil.index') }}"
+                        class="nav-link {{ request()->routeIs('admin.samsat-profil.*') ? 'active' : '' }}">
+                        <i class="bi bi-building-gear"></i>
+                        <span>Profil Samsat</span>
+                    </a>
+                </li>
             @endif
             <li class="nav-item mt-2" style="margin: 4px 14px;">
                 <form action="{{ route('logout') }}" method="POST">
@@ -222,6 +229,13 @@
                         class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
                         <i class="bi bi-people"></i>
                         <span>Kelola User</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{{ route('admin.app-settings.index') }}"
+                        class="nav-link {{ request()->routeIs('admin.app-settings.*') ? 'active' : '' }}">
+                        <i class="bi bi-gear"></i>
+                        <span>App Settings</span>
                     </a>
                 </li>
             @endif

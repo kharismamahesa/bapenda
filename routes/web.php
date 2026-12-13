@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AppSettingController;
 use App\Http\Controllers\Admin\BeritaController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\HalamanKontenController;
@@ -12,6 +13,7 @@ use App\Http\Controllers\Admin\SamsatFaqController;
 use App\Http\Controllers\Admin\SamsatFaqKategoriController;
 use App\Http\Controllers\Admin\SamsatLayananController;
 use App\Http\Controllers\Admin\SamsatLayananKomponenController;
+use App\Http\Controllers\Admin\SamsatProfilController;
 use App\Http\Controllers\Admin\SliderController;
 use App\Http\Controllers\Admin\SurveiController;
 use App\Http\Controllers\Admin\UserController;
@@ -120,6 +122,10 @@ Route::middleware(['auth', 'role:superadmin'])->prefix('admin')->name('admin.')-
     Route::get('/users/data', [UserController::class, 'data'])->name('users.data');
     Route::resource('/users', UserController::class)->except(['create', 'edit']);
 
+    // CRUD App Settings (khusus superadmin)
+    Route::get('/app-settings/data', [AppSettingController::class, 'data'])->name('app-settings.data');
+    Route::resource('/app-settings', AppSettingController::class)->except(['create', 'edit']);
+
     Route::get('/survei/review', [SurveiController::class, 'review'])->name('survei.review');
     Route::post('/survei/review/{id}/restore', [SurveiController::class, 'restore'])->name('survei.review.restore');
     Route::delete('/survei/review/{id}', [SurveiController::class, 'destroyFlagged'])->name('survei.review.destroy');
@@ -150,4 +156,8 @@ Route::middleware(['auth', 'role:superadmin,uptup'])->prefix('admin')->name('adm
 Route::middleware(['auth', 'role:uptup'])->prefix('admin')->name('admin.')->group(function () {
     Route::post('/samsat-berita', [SamsatBeritaController::class, 'store'])->name('samsat-berita.store');
     Route::put('/samsat-berita/{id}', [SamsatBeritaController::class, 'update'])->whereNumber('id')->name('samsat-berita.update');
+
+    // Profil SAMSAT (uptup dengan id_kantor terdaftar di app setting SAMSAT_WEBSITE)
+    Route::get('/samsat-profil', [SamsatProfilController::class, 'index'])->name('samsat-profil.index');
+    Route::put('/samsat-profil', [SamsatProfilController::class, 'update'])->name('samsat-profil.update');
 });
