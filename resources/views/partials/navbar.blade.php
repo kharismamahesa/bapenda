@@ -232,6 +232,13 @@
                     </a>
                 </li>
                 <li class="nav-item">
+                    <a href="{{ route('admin.api-docs.index') }}"
+                        class="nav-link {{ request()->routeIs('admin.api-docs.*') ? 'active' : '' }}">
+                        <i class="bi bi-code-slash"></i>
+                        <span>API</span>
+                    </a>
+                </li>
+                <li class="nav-item">
                     <a href="{{ route('admin.app-settings.index') }}"
                         class="nav-link {{ request()->routeIs('admin.app-settings.*') ? 'active' : '' }}">
                         <i class="bi bi-gear"></i>

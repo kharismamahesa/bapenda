@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AppSettingController;
+use App\Http\Controllers\Admin\ApiDocController;
 use App\Http\Controllers\Admin\BeritaController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\HalamanKontenController;
@@ -143,6 +144,9 @@ Route::middleware(['auth', 'role:superadmin'])->prefix('admin')->name('admin.')-
 
     Route::get('/samsat-layanan-komponen/data', [SamsatLayananKomponenController::class, 'data'])->name('samsat-layanan-komponen.data');
     Route::resource('/samsat-layanan-komponen', SamsatLayananKomponenController::class)->except(['create', 'edit']);
+
+    // Dokumentasi API (khusus superadmin)
+    Route::get('/api-docs', [ApiDocController::class, 'index'])->name('api-docs.index');
 });
 
 // Berita Samsat UPT: superadmin hanya lihat & hapus; uptup CRUD sesuai kantor_id; admin tidak ada akses

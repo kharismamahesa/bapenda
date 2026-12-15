@@ -92,12 +92,7 @@
                     <a class="nav-link {{ request()->routeIs('regulasi.*') ? 'active' : '' }}"
                         href="{{ route('regulasi.index') }}">Regulasi</a>
                 </li>
-
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('survei.*') ? 'active' : '' }}"
-                        href="{{ route('survei.index') }}">Survei</a>
-                </li>
-
+                
                 <li class="nav-item ms-lg-3">
                     <a href="{{ route('pajak-kendaraan.index') }}" class="btn-cta">
                         Pajak Kendaraan

@@ -28,6 +28,32 @@ Jika API key tidak valid atau tidak dikirim, server mengembalikan status `401 Un
 
 ## Daftar Endpoint
 
+### 0. Berita Kantor Induk (`berita`)
+
+Mengambil data berita resmi dari kantor induk Bapenda Provinsi Riau (model `App\Models\Berita`).
+
+#### a. Daftar Berita Kantor Induk (Support Pagination)
+```http
+GET /api/samsat/berita-induk?page=1&per_page=10&status=1
+```
+
+**Query Parameters:**
+| Parameter | Wajib | Default | Keterangan |
+|-----------|-------|---------|------------|
+| `page` | Tidak | `1` | Halaman pagination |
+| `per_page` | Tidak | `10` | Jumlah data per halaman (maksimal `100`) |
+| `status` | Tidak | `1` | `1` (publish), `0` (draft), `all` (semua status) |
+| `kategori_id` | Tidak | - | Filter berdasarkan `id_berita_kategori` |
+| `search` | Tidak | - | Pencarian pada judul atau isi berita |
+
+#### b. Detail Berita Kantor Induk
+```http
+GET /api/samsat/berita-induk/{id}
+```
+*(Mendukung `id_berita` berupa angka maupun slug `url` berita).*
+
+---
+
 ### 1. Berita Samsat (`samsat_berita`)
 
 #### a. Daftar Berita (Support Pagination)

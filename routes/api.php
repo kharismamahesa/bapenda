@@ -22,6 +22,10 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 Route::prefix('samsat')
     ->middleware(['samsat.api', 'throttle:60,1'])
     ->group(function () {
+        // Berita Kantor Induk (model Berita)
+        Route::get('/berita-induk', [SamsatApiController::class, 'beritaIndukIndex']);
+        Route::get('/berita-induk/{id}', [SamsatApiController::class, 'beritaIndukShow']);
+
         // Berita Samsat (parameter kantor_id)
         Route::get('/berita', [SamsatApiController::class, 'beritaIndex']);
         Route::get('/berita/{id}', [SamsatApiController::class, 'beritaShow']);

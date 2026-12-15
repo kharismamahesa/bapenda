@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Berita;
 use App\Models\SamsatBerita;
 use App\Models\SamsatFaq;
 use App\Models\SamsatFaqKategori;
@@ -277,6 +278,97 @@ class SamsatApiController extends Controller
         return response()->json([
             'success' => true,
             'data' => $layanan,
+        ]);
+    }
+
+    /**
+     * Daftar berita kantor induk (model Berita).
+     */
+    public function beritaIndukIndex(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'status' => ['nullable', 'in:0,1,all'],
+            'kategori_id' => ['nullable', 'integer', 'min:1'],
+            'search' => ['nullable', 'string', 'max:100'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
+        ], [
+            'status.in' => 'Parameter status harus bernilai 0, 1, atau all.',
+            'kategori_id.integer' => 'Parameter kategori_id harus berupa angka.',
+            'per_page.integer' => 'Parameter per_page harus berupa angka.',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()->first(),
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        $query = Berita::with('kategori')
+            ->orderByDesc('tanggal_berita')
+            ->orderByDesc('id_berita');
+
+        $status = $request->input('status', '1');
+        if ($status !== 'all') {
+            $query->where('status', (int) $status);
+        }
+
+        if ($request->filled('kategori_id')) {
+            $query->where('id_berita_kategori', $request->integer('kategori_id'));
+        }
+
+        if ($request->filled('search')) {
+            $search = trim((string) $request->input('search'));
+            $query->where(function ($q) use ($search) {
+                $q->where('judul', 'like', "%{$search}%")
+                    ->orWhere('isi', 'like', "%{$search}%");
+            });
+        }
+
+        $perPage = $request->integer('per_page', 10);
+        $berita = $query->paginate($perPage);
+        $berita->getCollection()->each(fn (Berita $item) => $item->append('gambar_url'));
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Data berita kantor induk berhasil dimuat.',
+            'data' => $berita,
+        ]);
+    }
+
+    /**
+     * Detail satu berita kantor induk berdasarkan id_berita atau slug url.
+     */
+    public function beritaIndukShow(Request $request, string $id): JsonResponse
+    {
+        $query = Berita::with('kategori');
+
+        if (ctype_digit($id)) {
+            $query->where('id_berita', (int) $id);
+        } else {
+            $query->where('url', $id);
+        }
+
+        $status = $request->input('status', '1');
+        if ($status !== 'all') {
+            $query->where('status', (int) $status);
+        }
+
+        $berita = $query->first();
+
+        if (! $berita) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Berita kantor induk tidak ditemukan.',
+            ], 404);
+        }
+
+        $berita->append('gambar_url');
+
+        return response()->json([
+            'success' => true,
+            'data' => $berita,
         ]);
     }
 }
