@@ -64,6 +64,24 @@
                 </div>
 
                 <div class="col-12">
+                    <h6 class="fw-bold text-dark border-bottom pb-2 mb-0">Hero Website</h6>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold small text-muted" for="hero_website">Gambar Hero Website</label>
+                    <input type="file" class="form-control" id="hero_website" name="hero_website" accept=".jpg,.jpeg,.png,.webp">
+                    <small class="text-muted">JPG/PNG/WEBP, maks 4MB. Digunakan sebagai gambar hero di website SAMSAT.</small>
+                    @if ($profil->hero_website)
+                        <div class="mt-2">
+                            <img src="{{ $profil->hero_website_url }}" alt="Hero website" class="rounded border" style="width:100%;max-width:320px;height:140px;object-fit:cover;">
+                            <div class="form-check mt-2">
+                                <input class="form-check-input" type="checkbox" value="1" id="hapus_hero_website" name="hapus_hero_website">
+                                <label class="form-check-label small" for="hapus_hero_website">Hapus gambar hero</label>
+                            </div>
+                        </div>
+                    @endif
+                </div>
+
+                <div class="col-12">
                     <h6 class="fw-bold text-dark border-bottom pb-2 mb-0">Kontak & Alamat</h6>
                 </div>
                 <div class="col-md-4">
@@ -82,9 +100,10 @@
                     <label class="form-label fw-semibold small text-muted" for="alamat">Alamat Lengkap</label>
                     <textarea class="form-control" id="alamat" name="alamat" rows="3" placeholder="Alamat lengkap kantor...">{{ old('alamat', $profil->alamat) }}</textarea>
                 </div>
-                <div class="col-md-4">
+                <div class="col-12">
                     <label class="form-label fw-semibold small text-muted" for="jam_layanan">Jam Layanan</label>
-                    <input type="text" class="form-control" id="jam_layanan" name="jam_layanan" value="{{ old('jam_layanan', $profil->jam_layanan) }}" placeholder="Senin-Jumat 08.00-15.00">
+                    <textarea class="form-control" id="jam_layanan" name="jam_layanan" rows="4" placeholder="Contoh: Senin - Jumat 08.00 - 15.00">{{ old('jam_layanan', $profil->jam_layanan) }}</textarea>
+                    <div class="form-text">Editor dibatasi hanya untuk teks, daftar, dan format dasar: <code>&lt;b&gt;</code>, <code>&lt;i&gt;</code>, <code>&lt;u&gt;</code>, <code>&lt;ul&gt;</code>, <code>&lt;ol&gt;</code>, <code>&lt;li&gt;</code>, <code>&lt;br&gt;</code>.</div>
                 </div>
 
                 <div class="col-12">
@@ -129,3 +148,26 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    $(function () {
+        $('#jam_layanan').summernote({
+            placeholder: 'Tulis jam pelayanan, misalnya: Senin - Jumat 08.00 - 15.00',
+            height: 160,
+            styleTags: ['p'],
+            toolbar: [
+                ['font', ['bold', 'italic', 'underline', 'clear']],
+                ['para', ['ul', 'ol']]
+            ],
+            callbacks: {
+                onInit: function (layoutInfo) {
+                    if (typeof window.handleSummernotePaste === 'function') {
+                        layoutInfo.editable.on('paste', window.handleSummernotePaste);
+                    }
+                }
+            }
+        });
+    });
+</script>
+@endpush

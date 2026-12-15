@@ -16,6 +16,7 @@ class SamsatProfil extends Model
         'nama_pimpinan',
         'jabatan_pimpinan',
         'foto_pimpinan',
+        'hero_website',
         'sambutan',
         'telepon',
         'whatsapp',
@@ -39,15 +40,25 @@ class SamsatProfil extends Model
 
     public function getFotoPimpinanUrlAttribute(): string
     {
-        if (! $this->foto_pimpinan) {
+        return $this->resolveImageUrl($this->foto_pimpinan);
+    }
+
+    public function getHeroWebsiteUrlAttribute(): string
+    {
+        return $this->resolveImageUrl($this->hero_website);
+    }
+
+    private function resolveImageUrl(?string $path): string
+    {
+        if (! $path) {
             return asset('images/no-image.svg');
         }
 
-        if (preg_match('/^https?:\/\//i', $this->foto_pimpinan)) {
-            return $this->foto_pimpinan;
+        if (preg_match('/^https?:\/\//i', $path)) {
+            return $path;
         }
 
-        $relative = ltrim(str_replace('\\', '/', $this->foto_pimpinan), '/');
+        $relative = ltrim(str_replace('\\', '/', $path), '/');
         $candidates = array_unique([
             $relative,
             'uploads/samsat-profil/'.$relative,

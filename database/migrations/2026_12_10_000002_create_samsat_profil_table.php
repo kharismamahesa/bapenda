@@ -14,12 +14,13 @@ return new class extends Migration
             $table->string('nama_pimpinan')->nullable();
             $table->string('jabatan_pimpinan')->nullable();
             $table->string('foto_pimpinan')->nullable();
+            $table->string('hero_website')->nullable();
             $table->text('sambutan')->nullable();
             $table->string('telepon', 50)->nullable();
             $table->string('whatsapp', 50)->nullable();
             $table->string('email', 100)->nullable();
             $table->text('alamat')->nullable();
-            $table->string('jam_layanan')->nullable();
+            $table->text('jam_layanan')->nullable();
             $table->decimal('latitude', 10, 7)->nullable();
             $table->decimal('longitude', 10, 7)->nullable();
             $table->string('facebook_url')->nullable();

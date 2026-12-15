@@ -8,10 +8,10 @@ use App\Models\SamsatBerita;
 use App\Models\SamsatFaq;
 use App\Models\SamsatFaqKategori;
 use App\Models\SamsatLayanan;
+use App\Models\SamsatProfil;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Str;
 
 class SamsatApiController extends Controller
 {
@@ -83,127 +83,7 @@ class SamsatApiController extends Controller
         ]);
     }
 
-    /**
-     * Tambah berita Samsat (CRUD UPT).
-     */
-    public function beritaStore(Request $request): JsonResponse
-    {
-        $validator = Validator::make($request->all(), [
-            'judul' => ['required', 'string', 'max:100'],
-            'link' => ['nullable', 'string', 'max:100'],
-            'berita' => ['required', 'string'],
-            'cover' => ['nullable', 'string', 'max:200'],
-            'author' => ['required', 'string', 'max:20'],
-            'kantor_id' => ['required', 'integer', 'min:1'],
-            'created_id' => ['nullable', 'integer'],
-            'status' => ['required', 'in:0,1'],
-        ]);
 
-        if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'message' => $validator->errors()->first(),
-                'errors' => $validator->errors(),
-            ], 422);
-        }
-
-        $link = $request->filled('link')
-            ? Str::limit((string) $request->input('link'), 100, '')
-            : Str::limit(Str::slug((string) $request->input('judul')), 100, '');
-
-        $berita = SamsatBerita::create([
-            'judul' => $request->input('judul'),
-            'link' => $link,
-            'berita' => $request->input('berita'),
-            'cover' => $request->input('cover', ''),
-            'author' => $request->input('author'),
-            'created_date' => now(),
-            'created_id' => $request->input('created_id'),
-            'kantor_id' => $request->integer('kantor_id'),
-            'status' => (int) $request->input('status'),
-        ]);
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Berita Samsat berhasil dibuat.',
-            'data' => $berita,
-        ], 201);
-    }
-
-    /**
-     * Update berita Samsat (CRUD UPT).
-     */
-    public function beritaUpdate(Request $request, int $id): JsonResponse
-    {
-        $query = SamsatBerita::where('id', $id);
-
-        if ($request->filled('kantor_id')) {
-            $query->where('kantor_id', $request->integer('kantor_id'));
-        }
-
-        $berita = $query->first();
-
-        if (! $berita) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Berita tidak ditemukan atau bukan milik kantor ini.',
-            ], 404);
-        }
-
-        $validator = Validator::make($request->all(), [
-            'judul' => ['sometimes', 'required', 'string', 'max:100'],
-            'link' => ['nullable', 'string', 'max:100'],
-            'berita' => ['sometimes', 'required', 'string'],
-            'cover' => ['nullable', 'string', 'max:200'],
-            'author' => ['sometimes', 'required', 'string', 'max:20'],
-            'status' => ['sometimes', 'required', 'in:0,1'],
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'message' => $validator->errors()->first(),
-                'errors' => $validator->errors(),
-            ], 422);
-        }
-
-        $berita->fill($request->only(['judul', 'link', 'berita', 'cover', 'author', 'status']));
-        $berita->save();
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Berita Samsat berhasil diperbarui.',
-            'data' => $berita,
-        ]);
-    }
-
-    /**
-     * Hapus berita Samsat (CRUD UPT).
-     */
-    public function beritaDestroy(Request $request, int $id): JsonResponse
-    {
-        $query = SamsatBerita::where('id', $id);
-
-        if ($request->filled('kantor_id')) {
-            $query->where('kantor_id', $request->integer('kantor_id'));
-        }
-
-        $berita = $query->first();
-
-        if (! $berita) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Berita tidak ditemukan atau bukan milik kantor ini.',
-            ], 404);
-        }
-
-        $berita->delete();
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Berita Samsat berhasil dihapus.',
-        ]);
-    }
 
     /**
      * Daftar semua kategori FAQ Samsat (tanpa parameter).
@@ -369,6 +249,44 @@ class SamsatApiController extends Controller
         return response()->json([
             'success' => true,
             'data' => $berita,
+        ]);
+    }
+
+    /**
+     * Profil SAMSAT per kantor (konten website SAMSAT).
+     */
+    public function profilShow(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'kantor_id' => ['required', 'integer', 'min:1'],
+        ], [
+            'kantor_id.required' => 'Parameter kantor_id wajib diisi.',
+            'kantor_id.integer' => 'Parameter kantor_id harus berupa angka.',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()->first(),
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        $profil = SamsatProfil::where('kantor_id', $request->integer('kantor_id'))->first();
+
+        if (! $profil) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Profil SAMSAT tidak ditemukan untuk kantor ini.',
+            ], 404);
+        }
+
+        $profil->append(['foto_pimpinan_url', 'hero_website_url']);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Profil SAMSAT berhasil dimuat.',
+            'data' => $profil,
         ]);
     }
 }

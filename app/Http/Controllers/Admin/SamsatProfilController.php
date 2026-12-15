@@ -49,12 +49,13 @@ class SamsatProfilController extends Controller
             'nama_pimpinan' => 'nullable|string|max:150',
             'jabatan_pimpinan' => 'nullable|string|max:150',
             'foto_pimpinan' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'hero_website' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
             'sambutan' => 'nullable|string',
             'telepon' => 'nullable|string|max:50',
             'whatsapp' => 'nullable|string|max:50',
             'email' => 'nullable|email|max:100',
             'alamat' => 'nullable|string',
-            'jam_layanan' => 'nullable|string|max:255',
+            'jam_layanan' => 'nullable|string|max:5000',
             'latitude' => 'nullable|numeric|between:-90,90',
             'longitude' => 'nullable|numeric|between:-180,180',
             'facebook_url' => 'nullable|url|max:255',
@@ -63,9 +64,12 @@ class SamsatProfilController extends Controller
             'youtube_url' => 'nullable|url|max:255',
             'maps_url' => 'nullable|url|max:500',
             'hapus_foto_pimpinan' => 'nullable|boolean',
+            'hapus_hero_website' => 'nullable|boolean',
         ], [
             'foto_pimpinan.image' => 'File foto pimpinan harus berupa gambar.',
             'foto_pimpinan.max' => 'Ukuran foto pimpinan maksimal 2MB.',
+            'hero_website.image' => 'File hero website harus berupa gambar.',
+            'hero_website.max' => 'Ukuran hero website maksimal 4MB.',
             'email.email' => 'Format email tidak valid.',
             'latitude.between' => 'Latitude harus antara -90 sampai 90.',
             'longitude.between' => 'Longitude harus antara -180 sampai 180.',
@@ -74,18 +78,25 @@ class SamsatProfilController extends Controller
         $profil = SamsatProfil::firstOrCreate(['kantor_id' => (int) $user->id_uptup]);
 
         $fotoPath = $profil->foto_pimpinan;
+        $heroPath = $profil->hero_website;
         $uploadDir = public_path('uploads/samsat-profil');
+        $validated['jam_layanan'] = $this->sanitizeBasicHtml($validated['jam_layanan'] ?? null);
 
         if ($request->boolean('hapus_foto_pimpinan') && $fotoPath) {
             $this->deleteLocalImage($fotoPath);
             $fotoPath = null;
         }
 
-        if ($request->hasFile('foto_pimpinan')) {
-            if (! File::isDirectory($uploadDir)) {
-                File::makeDirectory($uploadDir, 0755, true);
-            }
+        if ($request->boolean('hapus_hero_website') && $heroPath) {
+            $this->deleteLocalImage($heroPath);
+            $heroPath = null;
+        }
 
+        if (! File::isDirectory($uploadDir)) {
+            File::makeDirectory($uploadDir, 0755, true);
+        }
+
+        if ($request->hasFile('foto_pimpinan')) {
             $file = $request->file('foto_pimpinan');
             $extension = strtolower($file->getClientOriginalExtension() ?: 'jpg');
             $filename = 'pimpinan-'.((int) $user->id_uptup).'-'.now()->format('YmdHis').'-'.Str::lower(Str::random(6)).'.'.$extension;
@@ -98,10 +109,24 @@ class SamsatProfilController extends Controller
             $fotoPath = 'uploads/samsat-profil/'.$filename;
         }
 
+        if ($request->hasFile('hero_website')) {
+            $file = $request->file('hero_website');
+            $extension = strtolower($file->getClientOriginalExtension() ?: 'jpg');
+            $filename = 'hero-'.((int) $user->id_uptup).'-'.now()->format('YmdHis').'-'.Str::lower(Str::random(6)).'.'.$extension;
+            $file->move($uploadDir, $filename);
+
+            if ($heroPath) {
+                $this->deleteLocalImage($heroPath);
+            }
+
+            $heroPath = 'uploads/samsat-profil/'.$filename;
+        }
+
         $profil->fill([
             'nama_pimpinan' => $validated['nama_pimpinan'] ?? null,
             'jabatan_pimpinan' => $validated['jabatan_pimpinan'] ?? null,
             'foto_pimpinan' => $fotoPath,
+            'hero_website' => $heroPath,
             'sambutan' => $validated['sambutan'] ?? null,
             'telepon' => $validated['telepon'] ?? null,
             'whatsapp' => $validated['whatsapp'] ?? null,
@@ -151,6 +176,42 @@ class SamsatProfilController extends Controller
         }
 
         return $kodeWilayah ? 'Kantor #'.$kodeWilayah : '-';
+    }
+
+    private function sanitizeBasicHtml(?string $html): ?string
+    {
+        if ($html === null) {
+            return null;
+        }
+
+        $html = trim($html);
+        if ($html === '') {
+            return null;
+        }
+
+        $html = preg_replace('/<\s*(script|style|iframe|object|embed|form)[^>]*>.*?<\s*\/\s*\1\s*>/is', '', $html);
+        $html = preg_replace_callback('/<span\b([^>]*)>(.*?)<\/span>/is', function (array $matches): string {
+            $style = $matches[1];
+            $inner = $matches[2];
+
+            if (preg_match('/font-weight\s*:\s*(?:bold|[6-9]00)/i', $style)) {
+                $inner = '<b>'.$inner.'</b>';
+            }
+            if (preg_match('/font-style\s*:\s*italic/i', $style)) {
+                $inner = '<i>'.$inner.'</i>';
+            }
+            if (preg_match('/text-decoration[^:]*:\s*[^;]*underline/i', $style)) {
+                $inner = '<u>'.$inner.'</u>';
+            }
+
+            return $inner;
+        }, $html);
+        $html = strip_tags($html, '<ol><ul><li><br><b><strong><i><em><u><p>');
+
+        $html = preg_replace('/<([a-z0-9]+)\b[^>]*>/i', '<$1>', $html);
+        $html = preg_replace('/<\/([a-z0-9]+)\b[^>]*>/i', '</$1>', $html);
+
+        return trim($html) !== '' ? trim($html) : null;
     }
 
     private function deleteLocalImage(?string $path): void

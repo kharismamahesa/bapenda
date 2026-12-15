@@ -29,9 +29,6 @@ Route::prefix('samsat')
         // Berita Samsat (parameter kantor_id)
         Route::get('/berita', [SamsatApiController::class, 'beritaIndex']);
         Route::get('/berita/{id}', [SamsatApiController::class, 'beritaShow']);
-        Route::post('/berita', [SamsatApiController::class, 'beritaStore']);
-        Route::put('/berita/{id}', [SamsatApiController::class, 'beritaUpdate']);
-        Route::delete('/berita/{id}', [SamsatApiController::class, 'beritaDestroy']);
 
         // FAQ Kategori (tanpa parameter) & FAQ
         Route::get('/faq-kategori', [SamsatApiController::class, 'faqKategoriIndex']);
@@ -40,4 +37,7 @@ Route::prefix('samsat')
         // Layanan & Komponen Layanan
         Route::get('/layanan', [SamsatApiController::class, 'layananIndex']);
         Route::get('/layanan/{id}', [SamsatApiController::class, 'layananShow']);
+
+        // Profil Samsat (per kantor)
+        Route::get('/profil', [SamsatApiController::class, 'profilShow']);
     });

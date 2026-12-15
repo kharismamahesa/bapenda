@@ -92,7 +92,7 @@
                 <div class="fw-semibold text-dark small mb-2">Header Tambahan & Error Autentikasi:</div>
                 <ul class="small text-muted mb-0 ps-3">
                     <li>Sertakan <code>Accept: application/json</code> pada setiap request.</li>
-                    <li>Untuk method <code>POST</code> / <code>PUT</code>, sertakan <code>Content-Type: application/json</code>.</li>
+                    <li>Endpoint saat ini bersifat read-only (GET).</li>
                     <li>Jika API key salah / kosong, server mengembalikan status <code>401 Unauthorized</code>.</li>
                 </ul>
             </div>
@@ -197,24 +197,6 @@
                     <td><code>kantor_id</code> (opsional)</td>
                     <td>Detail 1 berita UPT</td>
                 </tr>
-                <tr>
-                    <td><span class="badge bg-primary api-method-badge">POST</span></td>
-                    <td><code>/api/samsat/berita</code></td>
-                    <td>JSON: <code>judul</code>, <code>berita</code>, <code>cover</code>, <code>author</code>, <code>kantor_id</code>, <code>created_id</code>, <code>status</code></td>
-                    <td>Tambah berita UPT</td>
-                </tr>
-                <tr>
-                    <td><span class="badge bg-warning text-dark api-method-badge">PUT</span></td>
-                    <td><code>/api/samsat/berita/{id}</code></td>
-                    <td>JSON: <code>kantor_id</code>, <code>judul</code>, <code>berita</code>, <code>status</code>, dll.</td>
-                    <td>Perbarui berita UPT</td>
-                </tr>
-                <tr>
-                    <td><span class="badge bg-danger api-method-badge">DELETE</span></td>
-                    <td><code>/api/samsat/berita/{id}</code></td>
-                    <td><code>kantor_id</code> (opsional)</td>
-                    <td>Hapus berita UPT</td>
-                </tr>
             </tbody>
         </table>
     </div>
@@ -278,11 +260,59 @@
     </div>
 </div>
 
-<!-- 4. Contoh Implementasi di Project Laravel UPT -->
+<!-- 3B. Profil Samsat -->
+<div class="card card-custom p-4 mb-4">
+    <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+        <div>
+            <h5 class="fw-bold mb-1 text-dark">4. Profil Samsat (Konten Website)</h5>
+            <p class="text-muted small mb-0">Mengambil profil kantor SAMSAT (sambutan, kontak, jam layanan, hero website, media sosial) berdasarkan <code>kantor_id</code>.</p>
+        </div>
+        <span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle px-2.5 py-1">Wajib X-API-Key</span>
+    </div>
+
+    <div class="border rounded-3 p-3 mb-3">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+            <span class="badge bg-success api-method-badge">GET</span>
+            <span class="api-endpoint-url fw-semibold text-dark">{{ $baseUrl }}/api/samsat/profil</span>
+        </div>
+        <p class="small text-muted mb-2">Mengembalikan profil SAMSAT untuk 1 kantor. Field gambar URL: <code>foto_pimpinan_url</code> dan <code>hero_website_url</code>. Field <code>jam_layanan</code> berisi HTML dasar yang sudah disanitasi.</p>
+
+        <div class="table-responsive mb-3">
+            <table class="table table-sm table-bordered align-middle mb-0 small">
+                <thead class="table-light">
+                    <tr>
+                        <th>Parameter</th>
+                        <th>Tipe</th>
+                        <th>Wajib</th>
+                        <th>Keterangan</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>kantor_id</code></td>
+                        <td>integer</td>
+                        <td><span class="badge bg-danger-subtle text-danger-emphasis">Ya</span></td>
+                        <td>ID kantor SAMSAT / UPT.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="small fw-semibold text-muted">Contoh Request:</span>
+            <button type="button" class="btn btn-sm btn-outline-custom btn-copy-code">Salin</button>
+        </div>
+        <pre class="api-code-box">curl -X GET "{{ $baseUrl }}/api/samsat/profil?kantor_id=1" \
+  -H "X-API-Key: {{ $samsatApiKey ?: 'ISI_SAMSAT_API_KEY' }}" \
+  -H "Accept: application/json"</pre>
+    </div>
+</div>
+
+<!-- 5. Contoh Implementasi di Project Laravel UPT -->
 <div class="card card-custom p-4 mb-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <div>
-            <h5 class="fw-bold mb-1 text-dark">4. Contoh Pemakaian di Project Laravel UPT</h5>
+            <h5 class="fw-bold mb-1 text-dark">5. Contoh Pemakaian di Project Laravel UPT</h5>
             <p class="text-muted small mb-0">Mengambil berita kantor induk dan berita UPT menggunakan Laravel <code>Http</code> client.</p>
         </div>
         <button type="button" class="btn btn-sm btn-outline-custom btn-copy-code">Salin</button>
